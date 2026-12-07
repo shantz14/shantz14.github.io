@@ -1,279 +1,100 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&display=swap');
+/* Home page. Builds on notes.css (loaded first): the home page is laid out like a note. */
 
-:root {
-  --bg:            #111111;
-  --accent:        #a5f3fc;
-  --name-color:    #ffffff;
-  --accent-dim:    rgba(165, 243, 252, 0.08);
-  --accent-border: rgba(165, 243, 252, 0.20);
-  --text:          #d4d4d4;
-  --text-muted:    #aaaaaa;
-  --border:        rgba(255, 255, 255, 0.08);
-}
-
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-
-body {
-  background-color: var(--bg);
-  color: var(--text);
-  font-family: 'IBM Plex Mono', 'Courier New', monospace;
-  overflow: hidden;
-  height: 100vh;
-}
-
-/* ── Layout ─────────────────────────────────────── */
-
-.container {
-  height: 100vh;
-  width: 100vw;
-  display: grid;
-  grid-template-columns: 1fr 2fr;
-  grid-template-areas: "bio projectContainer";
-}
-
-/* ── Bio ─────────────────────────────────────────── */
-
-.bio {
-  grid-area: bio;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 0 48px;
-  border-right: 1px solid var(--border);
-}
-
-.bio h1 {
-  color: var(--name-color);
-  font-size: 2.2rem;
-  font-weight: 600;
-  letter-spacing: -0.5px;
-  line-height: 1.1;
-  margin-bottom: 8px;
-}
-
-.bio h3 {
-  font-size: 0.74rem;
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 2.5px;
-  color: var(--text-muted);
-  margin-bottom: 26px;
-}
-
-.bio p {
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  line-height: 1.75;
-  margin-bottom: 5px;
-}
-
-.resume-link {
-  align-self: flex-start;
-  margin-top: 22px;
-  font-size: 0.9rem;
-  color: var(--accent);
-  text-decoration: none;
-  border-bottom: 1px solid var(--accent-border);
-  padding-bottom: 2px;
-  transition: border-color 0.2s;
-}
-
-.resume-link:hover { border-color: var(--accent); }
-
+/* Social icons under the intro. */
 .icons {
   display: flex;
   gap: 18px;
-  margin-top: 34px;
-  margin-left: 6px;
+  margin: 6px 0 8px;
 }
 
-.icons a {
+/* #content-scoped so the page-wide link colour doesn't tint the icons. */
+#content .icons a {
   color: var(--text-muted);
-  font-size: 1.05rem;
+  font-size: 0.92rem;
+  text-decoration: none;
   transition: color 0.2s;
 }
 
-.icons a:hover { color: var(--accent); }
+#content .icons a:hover { color: var(--name-color); }
 
 /* ── Projects ─────────────────────────────────────── */
 
-.projectContainer {
-  grid-area: projectContainer;
-  display: flex;
-  flex-direction: column;
-  padding: 60px 52px;
-  overflow-y: scroll;
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-.projectContainer::-webkit-scrollbar { display: none; }
-
-.section-label {
-  font-size: 0.9rem;
-  font-weight: 400;
-  letter-spacing: 2.5px;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  margin-bottom: 28px;
-}
-
-/* ── Project entry ────────────────────────────────── */
-
 .project {
-  background: transparent;
-  border: none;
+  padding: 4px 0 10px;
   border-bottom: 1px solid var(--border);
-  border-radius: 0;
-  padding: 20px 0;
-  transition: none;
 }
 
-.project:last-child { border-bottom: none; }
+.project:last-of-type { border-bottom: none; }
 
-.project-header {
+#content .project h3 {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 8px;
-}
-
-.project h3 {
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.project p {
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  line-height: 1.72;
-}
-
-.project b {
-  font-weight: 700;
-}
-
-.project ul {
-  list-style: none;
-  margin-top: 8px;
-}
-
-.project li {
-  font-size: 0.88rem;
-  color: var(--text-muted);
-  line-height: 1.72;
-  padding-left: 16px;
-  position: relative;
-  margin-bottom: 3px;
-}
-
-.project li::before {
-  content: '—';
-  position: absolute;
-  left: 0;
-  opacity: 0.5;
-}
-
-/* Tags */
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  gap: 16px;
+  color: var(--name-color);
   margin-bottom: 6px;
+  scroll-margin-top: 32px;
 }
 
-.tag {
-  font-size: 0.7rem;
-  color: var(--accent);
-  background: var(--accent-dim);
-  border: 1px solid var(--accent-border);
-  padding: 2px 7px;
-}
+.project-links { display: flex; gap: 12px; flex-shrink: 0; }
 
-.tag::before { content: '['; }
-.tag::after  { content: ']'; }
-
-.tag[data-lang="go"]         { color: #5DC9C0; background: rgba(93,201,192,0.08); border-color: rgba(93,201,192,0.22); }
-.tag[data-lang="rust"]       { color: #E8835A; background: rgba(232,131,90,0.08); border-color: rgba(232,131,90,0.22); }
-.tag[data-lang="typescript"] { color: #6B9FD4; background: rgba(107,159,212,0.08); border-color: rgba(107,159,212,0.22); }
-.tag[data-lang="canvas"]     { color: #D4A853; background: rgba(212,168,83,0.08); border-color: rgba(212,168,83,0.22); }
-.tag[data-lang="tlaplus"]    { color: #B59FE0; background: rgba(181,159,224,0.08); border-color: rgba(181,159,224,0.22); }
-.tag[data-lang="grpc"]       { color: #7FC97F; background: rgba(127,201,127,0.08); border-color: rgba(127,201,127,0.22); }
-.tag[data-lang="k3s"]        { color: #6B9FD4; background: rgba(107,159,212,0.08); border-color: rgba(107,159,212,0.22); }
-.tag[data-lang="terraform"]  { color: #A78BFA; background: rgba(167,139,250,0.08); border-color: rgba(167,139,250,0.22); }
-.tag[data-lang="prometheus"] { color: #E86A5A; background: rgba(232,106,90,0.08); border-color: rgba(232,106,90,0.22); }
-.tag[data-lang="ansible"]    { color: #E07AA8; background: rgba(224,122,168,0.08); border-color: rgba(224,122,168,0.22); }
-.tag[data-lang="flux"]       { color: #5BB8E8; background: rgba(91,184,232,0.08); border-color: rgba(91,184,232,0.22); }
-
-/* Card icon links */
-.project-links {
-  display: flex;
-  gap: 12px;
-  flex-shrink: 0;
-  margin-left: 16px;
-}
-
-.project-links a {
+#content .project-links a {
   color: var(--text-muted);
   font-size: 0.85rem;
+  text-decoration: none;
   transition: color 0.2s;
 }
 
-.project-links a:hover { color: var(--accent); }
+#content .project-links a:hover { color: var(--accent); }
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-bottom: 12px;
+}
+
+.ptag {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.3px;
+  --c: var(--accent-rgb);
+  color: rgb(var(--c));
+  background: rgba(var(--c), var(--ptag-bg-alpha));
+  border: 1px solid rgba(var(--c), var(--ptag-border-alpha));
+  padding: 2px 7px;
+}
+
+.ptag[data-lang="go"]         { --c: var(--lang-go); }
+.ptag[data-lang="rust"]       { --c: var(--lang-rust); }
+.ptag[data-lang="typescript"] { --c: var(--lang-typescript); }
+.ptag[data-lang="canvas"]     { --c: var(--lang-canvas); }
+.ptag[data-lang="tlaplus"]    { --c: var(--lang-tlaplus); }
+.ptag[data-lang="grpc"]       { --c: var(--lang-grpc); }
+.ptag[data-lang="k3s"]        { --c: var(--lang-k3s); }
+.ptag[data-lang="terraform"]  { --c: var(--lang-terraform); }
+.ptag[data-lang="prometheus"] { --c: var(--lang-prometheus); }
+.ptag[data-lang="ansible"]    { --c: var(--lang-ansible); }
+.ptag[data-lang="flux"]       { --c: var(--lang-flux); }
+
+/* Em-dash bullets for project details. */
+#content .project ul { list-style: none; padding-left: 0; }
+
+#content .project li {
+  position: relative;
+  padding-left: 1.3em;
+}
+
+#content .project li::before {
+  content: '—';
+  position: absolute;
+  left: 0;
+  color: var(--text-muted);
+  opacity: 0.6;
+}
 
 /* ── Comments ─────────────────────────────────────── */
 
-.comments-section {
-  margin-top: 40px;
-  padding-bottom: 60px;
-}
-
-.comments-section .section-label {
-  margin-bottom: 4px;
-}
-
-
-/* ── Mobile ──────────────────────────────────────── */
-
-@media (max-width: 768px) {
-  body {
-    overflow: auto;
-    height: auto;
-  }
-
-  .container {
-    height: auto;
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "bio"
-      "projectContainer";
-  }
-
-  .bio {
-    height: auto;
-    justify-content: flex-start;
-    padding: 52px 28px 40px;
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .bio h1 { font-size: 1.8rem; }
-
-  .projectContainer {
-    height: auto;
-    overflow-y: visible;
-    padding: 40px 28px 60px;
-  }
-
-  .comments-section {
-    padding-bottom: 40px;
-  }
-}
-
-/* ── Global link reset ───────────────────────────── */
-
-a { color: var(--text); text-decoration: none; }
-a:hover, a:active, a:visited, a:link { text-decoration: none; }
+#content .gc p { text-align: left; hyphens: manual; font-size: inherit; line-height: inherit; color: inherit; margin: 0; }
+#content .gc a { text-decoration: none; }
+#content .gc li { font-size: inherit; line-height: inherit; color: inherit; }

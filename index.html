@@ -4,213 +4,163 @@
     <head>
         <meta charset="utf-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-        <link rel="stylesheet" href="styles.css">
-        <link rel="stylesheet" href="comments.css">
-        <script src="comments.js" defer></script>
-        <title>Isaac Schwarz</title>
+        <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+        <link rel="stylesheet" href="/notes.css">
+        <link rel="stylesheet" href="/styles.css">
+        <link rel="stylesheet" href="/comments.css">
         <link rel="stylesheet" href="/palette.css">
+        <script src="/comments.js" defer></script>
         <script src="/palette.js" defer></script>
+        <script src="/note.js" defer></script>
+        <title>Isaac Schwarz</title>
     </head>
 
-    <body>
+    <body class="home" data-rail>
+        <canvas id="note-graph-bg" aria-hidden="true"></canvas>
 
-        <div class="container">
-
-            <!-- Bio -->
-            <div class="bio">
+        <div class="page-wrap">
+            <article id="content">
                 <h1>Isaac Schwarz</h1>
-                <h3>Software Engineer</h3>
-                <p>B.S. Computer Science, Northern Arizona University.</p>
-                <p>Currently working on: a container orchestrator in Go and Rust... and my homelab cluster.</p>
-                <a class="resume-link" href="resume.pdf">Resume</a>
+                <p>
+                    I'm a software engineer with a B.S. in Computer Science from Northern Arizona University.
+                    I'm currently working on a container orchestrator in Go, a distributed key-value store in Rust... and my
+                    homelab cluster. You can find my <a href="/resume.pdf" target="_blank" rel="noopener">resume</a> here.
+                </p>
+
                 <div class="icons">
-                    <a href="mailto:isaacschwarz11@gmail.com" title="Email">
-                        <i class="fa-solid fa-envelope"></i>
-                    </a>
-                    <a href="https://github.com/shantz14" title="GitHub">
-                        <i class="fa-brands fa-github"></i>
-                    </a>
-                    <a href="https://www.linkedin.com/in/isaac-schwarz-15b55617a/" title="LinkedIn">
-                        <i class="fa-brands fa-linkedin"></i>
-                    </a>
-                    <a href="https://www.instagram.com/shantz1111111111111/" title="Instagram">
-                        <i class="fa-brands fa-instagram"></i>
-                    </a>
-                    <a href="https://www.strava.com/athletes/20895876" title="Strava">
-                        <i class="fa-brands fa-strava"></i>
-                    </a>
-                    <a href="https://www.goodreads.com/user/show/23302618-isaac" title="Goodreads">
-                        <i class="fa-brands fa-goodreads"></i>
-                    </a>
+                    <a href="mailto:isaacschwarz11@gmail.com" title="Email"><i class="fa-solid fa-envelope"></i></a>
+                    <a href="https://github.com/shantz14" title="GitHub"><i class="fa-brands fa-github"></i></a>
+                    <a href="https://www.linkedin.com/in/isaac-schwarz-15b55617a/" title="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+                    <a href="https://www.instagram.com/shantz1111111111111/" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="https://www.strava.com/athletes/20895876" title="Strava"><i class="fa-brands fa-strava"></i></a>
+                    <a href="https://www.goodreads.com/user/show/23302618-isaac" title="Goodreads"><i class="fa-brands fa-goodreads"></i></a>
                 </div>
-            </div>
 
-            <!-- Projects -->
-            <div class="projectContainer">
-                <p class="section-label" id="projects">Projects</p>
+                <h2 id="projects">Projects</h2>
 
-                <div class="project">
-                    <div class="project-header">
-                        <div>
-                            <div class="tags">
-                                <span class="tag" data-lang="go">Go</span>
-                                <span class="tag" data-lang="rust">Rust</span>
-                                <span class="tag" data-lang="grpc">gRPC</span>
-                            </div>
-                            <h3>Dinghy</h3>
-                        </div>
-                        <div class="project-links">
-                            <a href="https://github.com/shantz14/dinghy" title="GitHub">
-                                <i class="fa-brands fa-github"></i>
-                            </a>
-                        </div>
+                <section class="project">
+                    <h3 id="dinghy">Dinghy
+                        <span class="project-links"><a href="https://github.com/shantz14/dinghy" title="GitHub"><i class="fa-brands fa-github"></i></a></span>
+                    </h3>
+                    <div class="tags">
+                        <span class="ptag" data-lang="go">Go</span>
+                        <span class="ptag" data-lang="rust">Rust</span>
+                        <span class="ptag" data-lang="grpc">gRPC</span>
                     </div>
                     <p>
-                        A container orchestrator modeled on Kubernetes architecture. Control plane written in <b>Go</b>,
-                        cluster state stored in a Raft-replicated key-value store written in <b>Rust</b>.
+                        A container orchestrator modeled on Kubernetes architecture. Control plane written in <strong>Go</strong>,
+                        cluster state stored in a Raft-replicated key-value store written in <strong>Rust</strong>.
                     </p>
                     <ul>
                         <li>Scheduler places containers onto nodes; controllers run reconciliation loops to drive the cluster toward its declared desired state.</li>
-                        <li>Distributed key-value store in <b>Rust</b>, replicated with the <b>Raft</b> consensus algorithm.</li>
-                        <li>The <b>Go</b> control plane and <b>Rust</b> store communicate over <b>gRPC</b>, with the interface defined in Protocol Buffers.</li>
+                        <li>Distributed key-value store in <strong>Rust</strong>, replicated with the <a href="/notes/raft-consensus-algorithm">Raft</a> consensus algorithm.</li>
+                        <li>The <strong>Go</strong> control plane and <strong>Rust</strong> store communicate over <strong>gRPC</strong>, with the interface defined in Protocol Buffers.</li>
                     </ul>
-                </div>
+                </section>
 
-                <div class="project">
-                    <div class="project-header">
-                        <div>
-                            <div class="tags">
-                                <span class="tag" data-lang="k3s">k3s</span>
-                                <span class="tag" data-lang="terraform">Terraform</span>
-                                <span class="tag" data-lang="prometheus">Prometheus</span>
-                                <span class="tag" data-lang="ansible">Ansible</span>
-                                <span class="tag" data-lang="flux">Flux</span>
-                            </div>
-                            <h3>Homelab</h3>
-                        </div>
-                        <div class="project-links">
-                            <a href="https://github.com/shantz14/homelab" title="GitHub">
-                                <i class="fa-brands fa-github"></i>
-                            </a>
-                        </div>
+                <section class="project">
+                    <h3 id="homelab">Homelab
+                        <span class="project-links"><a href="https://github.com/shantz14/homelab" title="GitHub"><i class="fa-brands fa-github"></i></a></span>
+                    </h3>
+                    <div class="tags">
+                        <span class="ptag" data-lang="k3s">k3s</span>
+                        <span class="ptag" data-lang="terraform">Terraform</span>
+                        <span class="ptag" data-lang="prometheus">Prometheus</span>
+                        <span class="ptag" data-lang="ansible">Ansible</span>
+                        <span class="ptag" data-lang="flux">Flux</span>
                     </div>
                     <p>
-                        A virtualized Linux homelab on <b>Proxmox</b> hosting a <b>Kubernetes</b> (k3s) cluster,
-                        with infrastructure managed as code in <b>Terraform</b>.
+                        A virtualized Linux homelab on <strong>Proxmox</strong> hosting a <strong>Kubernetes</strong> (k3s) cluster,
+                        with infrastructure managed as code in <strong>Terraform</strong>.
                     </p>
                     <ul>
-                        <li>Node configuration with <b>Ansible</b>; cluster workloads deployed via GitOps with <b>Flux</b>.</li>
-                        <li>Monitoring and alerting for the cluster and its services with <b>Prometheus</b>, <b>Grafana</b> dashboards, and Alertmanager.</li>
+                        <li>Node configuration with <strong>Ansible</strong>; cluster workloads deployed via GitOps with <strong>Flux</strong>.</li>
+                        <li>Monitoring and alerting for the cluster and its services with <strong>Prometheus</strong>, <strong>Grafana</strong> dashboards, and Alertmanager.</li>
                     </ul>
-                </div>
+                </section>
 
-                <div class="project">
-                    <div class="project-header">
-                        <div>
-                            <div class="tags">
-                                <span class="tag" data-lang="rust">Rust</span>
-                                <span class="tag" data-lang="tlaplus">TLA+</span>
-                            </div>
-                            <h3>ConTiNGENT</h3>
-                        </div>
+                <section class="project">
+                    <h3 id="contingent">ConTiNGENT</h3>
+                    <div class="tags">
+                        <span class="ptag" data-lang="rust">Rust</span>
+                        <span class="ptag" data-lang="tlaplus">TLA+</span>
                     </div>
                     <p>
-                        An NVMe testing tool for <b>Sandisk</b> driven by formal specifications. Correct device behavior is described
-                        in <b>TLA+</b>, and a <b>Rust</b> execution engine issues commands against an NVMe device.
+                        An NVMe testing tool for <strong>Sandisk</strong> driven by formal specifications. Correct device behavior is described
+                        in <a href="/notes/tla">TLA+</a>, and a <strong>Rust</strong> execution engine issues commands against an NVMe device.
                     </p>
                     <ul>
-                        <li><b>TLA+</b> specifications create an abstract representation of the NVMe drive and define behavior to test.</li>
-                        <li><b>TLA+</b> instrumentation uses community module "escape hatches" to interact with the Rust execution engine and incorporate real drive state into the abstract state-space.</li>
-                        <li>The <b>Rust</b> execution engine translates messages from <b>TLA+</b> into nvme-cli commands, executes them, and returns parsed results.</li>
-                        <li>If an invalid state is reached, the <b>TLA+</b> process throws an error and returns a detailed trace showing how it was reached.</li>
+                        <li><strong>TLA+</strong> specifications create an abstract representation of the NVMe drive and define behavior to test.</li>
+                        <li><strong>TLA+</strong> instrumentation uses community module "escape hatches" to interact with the Rust execution engine and incorporate real drive state into the abstract state-space.</li>
+                        <li>The <strong>Rust</strong> execution engine translates messages from <strong>TLA+</strong> into nvme-cli commands, executes them, and returns parsed results.</li>
+                        <li>If an invalid state is reached, the <strong>TLA+</strong> process throws an error and returns a detailed trace showing how it was reached.</li>
                     </ul>
-                </div>
+                </section>
 
-                <div class="project">
-                    <div class="project-header">
-                        <div>
-                            <div class="tags">
-                                <span class="tag" data-lang="go">Go</span>
-                                <span class="tag" data-lang="typescript">TypeScript</span>
-                                <span class="tag" data-lang="canvas">Canvas</span>
-                            </div>
-                            <h3>NYT RPG</h3>
-                        </div>
-                        <div class="project-links">
-                            <a href="https://nytrpg.isaacschwarz.dev" title="Live demo">
-                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                            </a>
-                            <a href="https://github.com/shantz14/nytrpg" title="GitHub">
-                                <i class="fa-brands fa-github"></i>
-                            </a>
-                        </div>
+                <section class="project">
+                    <h3 id="nyt-rpg">NYT RPG
+                        <span class="project-links">
+                            <a href="https://nytrpg.isaacschwarz.dev" title="Live demo"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                            <a href="https://github.com/shantz14/nytrpg" title="GitHub"><i class="fa-brands fa-github"></i></a>
+                        </span>
+                    </h3>
+                    <div class="tags">
+                        <span class="ptag" data-lang="go">Go</span>
+                        <span class="ptag" data-lang="typescript">TypeScript</span>
+                        <span class="ptag" data-lang="canvas">Canvas</span>
                     </div>
                     <p>
                         A web-based RPG built around New York Times games.
-                        Backend powered by <b>Go</b> with gorilla/websocket;
-                        frontend built on <b>Canvas</b> and <b>TypeScript</b>.
+                        Backend powered by <strong>Go</strong> with gorilla/websocket;
+                        frontend built on <strong>Canvas</strong> and <strong>TypeScript</strong>.
                     </p>
                     <ul>
                         <li>Concurrent WebSockets for live gameplay features.</li>
                         <li>REST API backed by SQLite for asynchronous features.</li>
                         <li>Containerized with Docker and deployed on AWS through a GitHub Actions CI pipeline.</li>
                     </ul>
-                </div>
+                </section>
 
-                <div class="project">
-                    <div class="project-header">
-                        <div>
-                            <div class="tags">
-                                <span class="tag" data-lang="go">Go</span>
-                            </div>
-                            <h3>HttpGo</h3>
-                        </div>
-                        <div class="project-links">
-                            <a href="https://github.com/shantz14/httpgo" title="GitHub">
-                                <i class="fa-brands fa-github"></i>
-                            </a>
-                        </div>
+                <section class="project">
+                    <h3 id="httpgo">HttpGo
+                        <span class="project-links"><a href="https://github.com/shantz14/httpgo" title="GitHub"><i class="fa-brands fa-github"></i></a></span>
+                    </h3>
+                    <div class="tags">
+                        <span class="ptag" data-lang="go">Go</span>
                     </div>
                     <p>
-                        HTTP/1.1 functionality written from scratch in <b>Go</b>.
+                        HTTP/1.1 functionality written from scratch in <strong>Go</strong>.
                         Multithreaded handling of concurrent requests.
                     </p>
                     <ul>
                         <li>Working on chunked transfer encoding.</li>
                         <li>Adding reverse proxy functionality.</li>
                     </ul>
-                </div>
+                </section>
 
-                <div class="project">
-                    <div class="project-header">
-                        <div>
-                            <div class="tags">
-                                <span class="tag" data-lang="rust">Rust</span>
-                            </div>
-                            <h3>Vi</h3>
-                        </div>
-                        <div class="project-links">
-                            <a href="https://github.com/shantz14/vi" title="GitHub">
-                                <i class="fa-brands fa-github"></i>
-                            </a>
-                        </div>
+                <section class="project">
+                    <h3 id="vi">Vi
+                        <span class="project-links"><a href="https://github.com/shantz14/vi" title="GitHub"><i class="fa-brands fa-github"></i></a></span>
+                    </h3>
+                    <div class="tags">
+                        <span class="ptag" data-lang="rust">Rust</span>
                     </div>
-                    <p>
-                        Vi editor clone written in <b>Rust</b>.
-                    </p>
-                </div>
+                    <p>Vi editor clone written in <strong>Rust</strong>.</p>
+                </section>
 
-            <!-- Comments -->
-            <div class="comments-section">
-                <p class="section-label">Comments</p>
+                <h2 id="comments-heading">Comments</h2>
                 <div id="comments" class="gc"></div>
-            </div>
+            </article>
 
-            </div>
-
+            <aside class="note-side">
+                <section class="side-box" id="home-explore" hidden>
+                    <p class="side-label">Notes</p>
+                    <ul></ul>
+                </section>
+            </aside>
         </div>
-
     </body>
 
 </html>

@@ -1,13 +1,111 @@
 /* Shared look for the digital garden pages (formerly page.html). */
 :root {
+    --font-body:     'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-serif:    'EB Garamond', 'Garamond', 'Georgia', serif;
+    --font-mono:     'IBM Plex Mono', ui-monospace, 'Courier New', monospace;
+
+    /* Derived from each theme's base colours below. */
+    --accent-dim:    rgba(var(--accent-rgb), 0.08);
+    --accent-border: rgba(var(--accent-rgb), var(--accent-border-alpha));
+    --border:        rgba(var(--ink-rgb), var(--border-alpha));
+    --rule:          rgba(var(--ink-rgb), 0.55);
+}
+
+/* ── Themes ─────────────────────────────────────────
+ * Picked with the theme switcher (palette.js), stored in localStorage and set as
+ * <html data-theme="...">. *-rgb values are bare triplets for use inside rgba(). */
+
+/* Graphite: the original near-black theme (default). */
+:root, :root[data-theme="graphite"] {
+    color-scheme: dark;
     --bg:            #111111;
-    --accent:        #a5f3fc;
-    --name-color:    #ffffff;
-    --accent-dim:    rgba(165, 243, 252, 0.08);
-    --accent-border: rgba(165, 243, 252, 0.20);
+    --bg-rgb:        17, 17, 17;
+    --ink-rgb:       255, 255, 255;
+    --shadow-rgb:    0, 0, 0;
     --text:          #d4d4d4;
     --text-muted:    #aaaaaa;
-    --border:        rgba(255, 255, 255, 0.08);
+    --name-color:    #ffffff;
+    --accent:        #a5f3fc;
+    --accent-rgb:    165, 243, 252;
+    --accent-border-alpha: 0.20;
+    --border-alpha:  0.08;
+    --link:          #a3b8d9;
+    --link-underline: rgba(163, 184, 217, 0.35);
+
+    --ptag-bg-alpha: 0.08;
+    --ptag-border-alpha: 0.22;
+    --lang-go: 93,201,192;   --lang-rust: 232,131,90;    --lang-typescript: 107,159,212;
+    --lang-canvas: 212,168,83; --lang-tlaplus: 181,159,224; --lang-grpc: 127,201,127;
+    --lang-k3s: 107,159,212; --lang-terraform: 167,139,250; --lang-prometheus: 232,106,90;
+    --lang-ansible: 224,122,168; --lang-flux: 91,184,232;
+
+    --tag-0: #a5f3fc; --tag-1: #fca5a5; --tag-2: #fcd34d; --tag-3: #86efac; --tag-4: #c4b5fd;
+    --tag-5: #f9a8d4; --tag-6: #fdba74; --tag-7: #93c5fd; --tag-8: #5eead4; --tag-9: #d9f99d;
+
+    --graph-node-rgb:    232, 232, 226;
+    --graph-current-rgb: 255, 255, 255;
+}
+
+/* Sage: warm charcoal with sage and amber. */
+:root[data-theme="sage"] {
+    color-scheme: dark;
+    --bg:            #222326;
+    --bg-rgb:        34, 35, 38;
+    --ink-rgb:       236, 232, 220;
+    --shadow-rgb:    12, 12, 14;
+    --text:          #d9d6cd;
+    --text-muted:    #9b988f;
+    --name-color:    #eeebe2;
+    --accent:        #a8b98c;
+    --accent-rgb:    168, 185, 140;
+    --accent-border-alpha: 0.32;
+    --border-alpha:  0.09;
+    --link:          var(--accent);
+    --link-underline: var(--accent-border);
+
+    --ptag-bg-alpha: 0.08;
+    --ptag-border-alpha: 0.24;
+    --lang-go: 143,184,168;  --lang-rust: 217,154,78;    --lang-typescript: 143,165,184;
+    --lang-canvas: 201,173,106; --lang-tlaplus: 176,160,192; --lang-grpc: 168,185,140;
+    --lang-k3s: 143,165,184; --lang-terraform: 168,154,184; --lang-prometheus: 201,128,104;
+    --lang-ansible: 196,147,163; --lang-flux: 142,176,192;
+
+    --tag-0: #a8b98c; --tag-1: #d99a4e; --tag-2: #c98068; --tag-3: #c9ad6a; --tag-4: #b0a0c0;
+    --tag-5: #8fb8a8; --tag-6: #c493a3; --tag-7: #8fa5b8; --tag-8: #b8a88f; --tag-9: #9fb07a;
+
+    --graph-node-rgb:    200, 190, 172;
+    --graph-current-rgb: 168, 185, 140;
+}
+
+/* Paper: light mode, warm off-white with ink-blue links. */
+:root[data-theme="paper"] {
+    color-scheme: light;
+    --bg:            #f6f4ef;
+    --bg-rgb:        246, 244, 239;
+    --ink-rgb:       28, 27, 24;
+    --shadow-rgb:    40, 36, 30;
+    --text:          #2f2d29;
+    --text-muted:    #6b6862;
+    --name-color:    #141311;
+    --accent:        #2b6a8a;
+    --accent-rgb:    43, 106, 138;
+    --accent-border-alpha: 0.35;
+    --border-alpha:  0.12;
+    --link:          var(--accent);
+    --link-underline: rgba(var(--accent-rgb), 0.35);
+
+    --ptag-bg-alpha: 0.07;
+    --ptag-border-alpha: 0.35;
+    --lang-go: 22,120,112;   --lang-rust: 172,80,36;     --lang-typescript: 40,94,156;
+    --lang-canvas: 140,100,16; --lang-tlaplus: 104,76,164; --lang-grpc: 46,122,56;
+    --lang-k3s: 40,94,156;   --lang-terraform: 96,66,184; --lang-prometheus: 176,56,42;
+    --lang-ansible: 164,56,106; --lang-flux: 26,112,160;
+
+    --tag-0: #0e7490; --tag-1: #b91c1c; --tag-2: #a16207; --tag-3: #15803d; --tag-4: #6d28d9;
+    --tag-5: #be185d; --tag-6: #c2410c; --tag-7: #1d4ed8; --tag-8: #0f766e; --tag-9: #4d7c0f;
+
+    --graph-node-rgb:    70, 66, 58;
+    --graph-current-rgb: 43, 106, 138;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -15,8 +113,10 @@
 body {
     background: var(--bg);
     color: var(--text);
-    font-family: 'IBM Plex Mono', 'Courier New', monospace;
+    font-family: var(--font-body);
+    font-weight: 300;
     min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
 }
 
 /* ── Lorenz canvas ─────────────────────────────── */
@@ -38,7 +138,7 @@ body {
     margin: 0 auto;
     min-height: 100vh;
     padding: 64px 48px 100px;
-    background: rgba(17, 17, 17, 0.88);
+    background: rgba(var(--bg-rgb), 0.88);
     border-left: 1px solid var(--border);
     border-right: 1px solid var(--border);
 }
@@ -52,48 +152,55 @@ body {
     letter-spacing: 1px;
     color: var(--text-muted);
     text-decoration: none;
-    font-family: 'IBM Plex Mono', 'Courier New', monospace;
+    font-family: var(--font-serif);
+    font-variant: small-caps;
+    font-size: 0.9rem;
+    letter-spacing: 0.5px;
 }
 
 .back:hover { color: var(--name-color); }
 
 /* ── Markdown content ──────────────────────────── */
 
+#content h1, #content h2, #content h3, #content h4 { font-family: var(--font-serif); }
+
 #content h1 {
-    font-size: 1.5rem;
-    font-weight: 600;
+    font-size: 1.85rem;
+    font-weight: 500;
     color: var(--name-color);
     line-height: 1.2;
     margin-bottom: 28px;
 }
 
 #content h2 {
-    font-size: 1.05rem;
-    font-weight: 600;
+    font-size: 1.3rem;
+    font-weight: 500;
     color: var(--text);
     margin-top: 2.2em;
     margin-bottom: 0.7em;
 }
 
 #content h3 {
-    font-size: 0.9rem;
-    font-weight: 600;
+    font-size: 1.1rem;
+    font-weight: 500;
     color: var(--text);
     margin-top: 1.8em;
     margin-bottom: 0.5em;
 }
 
 #content p {
-    font-size: 0.88rem;
-    color: var(--text-muted);
-    line-height: 1.85;
+    font-size: 0.94rem;
+    color: var(--text);
+    line-height: 1.75;
+    text-align: justify;
+    hyphens: auto;
     margin-bottom: 1.1em;
 }
 
 #content a {
-    color: var(--text);
+    color: var(--link);
     text-decoration: underline;
-    text-decoration-color: rgba(255, 255, 255, 0.3);
+    text-decoration-color: var(--link-underline);
     text-underline-offset: 3px;
 }
 
@@ -105,22 +212,22 @@ body {
 }
 
 #content li {
-    font-size: 0.88rem;
-    color: var(--text-muted);
-    line-height: 1.85;
+    font-size: 0.94rem;
+    color: var(--text);
+    line-height: 1.75;
     margin-bottom: 0.25em;
 }
 
 #content code {
-    font-family: inherit;
+    font-family: var(--font-mono);
     font-size: 0.85em;
     color: var(--text);
-    background: rgba(255, 255, 255, 0.06);
+    background: rgba(var(--ink-rgb), 0.06);
     padding: 1px 5px;
 }
 
 #content pre {
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(var(--ink-rgb), 0.04);
     border: 1px solid var(--border);
     padding: 18px 20px;
     overflow-x: auto;
@@ -136,7 +243,7 @@ body {
 }
 
 #content blockquote {
-    border-left: 2px solid rgba(255, 255, 255, 0.2);
+    border-left: 2px solid rgba(var(--ink-rgb), 0.2);
     padding-left: 18px;
     margin: 1.2em 0;
 }
@@ -149,7 +256,7 @@ body {
     margin: 2.2em 0;
 }
 
-#content strong { color: var(--text); font-weight: 600; }
+#content strong { color: var(--name-color); font-weight: 500; }
 
 #content img { max-width: 100%; margin: 1.2em 0; }
 
@@ -163,6 +270,7 @@ body {
     gap: 6px;
     margin: -14px 0 32px;
     font-size: 0.7rem;
+    font-family: var(--font-mono);
     color: var(--text-muted);
 }
 
@@ -171,6 +279,7 @@ body {
 .note-tags { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 
 .tag {
+    font-family: var(--font-mono);
     font-size: 0.68rem;
     letter-spacing: 0.5px;
     color: var(--accent);
@@ -183,6 +292,7 @@ body {
 #content a.tag:hover { opacity: 1; text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 1px; }
 
 .note-source {
+    font-family: var(--font-mono);
     font-size: 0.72rem;
     color: var(--text-muted);
     margin: -20px 0 32px;
@@ -201,7 +311,9 @@ body {
 #content .bibliography ul { list-style: none; padding: 0; margin: 0; }
 
 #content .bibliography li {
-    font-size: 0.85em;
+    font-family: var(--font-serif);
+    font-size: 0.92rem;
+    text-align: left;
     color: var(--text-muted);
     margin: 0 0 12px;
     padding-left: 1.6em;
@@ -220,8 +332,8 @@ body {
 }
 
 #content h4 {
-    font-size: 0.85rem;
-    font-weight: 600;
+    font-size: 1.1rem;
+    font-weight: 500;
     color: var(--text);
     margin-top: 1.6em;
     margin-bottom: 0.4em;
@@ -251,17 +363,18 @@ body {
 #content p:empty { display: none; }
 
 .section-label {
-    font-size: 0.65rem;
-    font-weight: 600;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--accent);
+    font-family: var(--font-serif);
+    font-variant: small-caps;
+    font-size: 1.1rem;
+    font-weight: 400;
+    letter-spacing: 1px;
+    color: var(--text-muted);
     margin-bottom: 14px;
 }
 
 /* ── Note pages: background graph ──────────────── */
 
-#note-graph-bg ~ .page-wrap { background: rgba(17, 17, 17, 0.95); }
+#note-graph-bg ~ .page-wrap { background: rgba(var(--bg-rgb), 0.95); }
 
 #note-graph-bg {
     position: fixed;
@@ -284,13 +397,15 @@ body {
 }
 
 .side-label {
-    font-size: 0.6rem;
-    font-weight: 600;
-    letter-spacing: 2px;
-    text-transform: uppercase;
+    font-family: var(--font-serif);
+    font-variant: small-caps;
+    font-size: 0.9rem;
+    font-weight: 400;
+    letter-spacing: 1px;
     color: var(--text-muted);
-    opacity: 0.6;
-    margin-bottom: 10px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 12px;
 }
 
 .side-box ul { list-style: none; }
@@ -301,14 +416,15 @@ body {
     display: block;
     padding: 3px 0 3px 10px;
     border-left: 1px solid var(--border);
-    font-size: 0.74rem;
-    line-height: 1.5;
-    color: var(--text-muted);
+    font-family: var(--font-serif);
+    font-size: 0.92rem;
+    line-height: 1.35;
+    color: var(--text);
     text-decoration: none;
     transition: color 0.15s, border-color 0.15s;
 }
 
-.side-box a:hover { color: var(--name-color); border-left-color: rgba(255, 255, 255, 0.5); }
+.side-box a:hover { color: var(--name-color); border-left-color: rgba(var(--ink-rgb), 0.5); }
 
 /* Reading rail: only shown when there is room beside the page (see the wide-screen query). */
 .note-rail, .local-graph { display: none; }
@@ -330,7 +446,7 @@ body {
 
     .side-box {
         padding: 14px 16px 16px;
-        background: rgba(17, 17, 17, 0.72);
+        background: rgba(var(--bg-rgb), 0.72);
         border: 1px solid var(--border);
         backdrop-filter: blur(6px);
         -webkit-backdrop-filter: blur(6px);
@@ -350,14 +466,14 @@ body {
         display: block;
         position: fixed;
         z-index: 2;
-        top: 72px;
+        top: 96px;
         left: calc(50% - 360px - 28px - 180px);
         width: 180px;
     }
 
     .local-graph-frame {
         position: relative;
-        background: rgba(17, 17, 17, 0.72);
+        background: rgba(var(--bg-rgb), 0.72);
         border: 1px solid var(--border);
         backdrop-filter: blur(6px);
         -webkit-backdrop-filter: blur(6px);
@@ -370,9 +486,10 @@ body {
         width: max-content;
         max-width: 160px;
         padding: 2px 6px;
-        font-size: 0.64rem;
+        font-family: var(--font-serif);
+        font-size: 0.78rem;
         color: var(--name-color);
-        background: rgba(17, 17, 17, 0.9);
+        background: rgba(var(--bg-rgb), 0.9);
         border: 1px solid var(--border);
         transform: translate(-50%, -100%);
         pointer-events: none;
@@ -384,7 +501,7 @@ body {
         position: relative;
         height: 100%;
         width: 1px;
-        background: rgba(255, 255, 255, 0.1);
+        background: rgba(var(--ink-rgb), 0.1);
     }
 
     .rail-fill {
@@ -392,7 +509,7 @@ body {
         top: 0;
         left: 0;
         width: 1px;
-        background: rgba(255, 255, 255, 0.45);
+        background: rgba(var(--ink-rgb), 0.45);
     }
 
     .rail-tick {
@@ -411,13 +528,13 @@ body {
         content: '';
         height: 1px;
         width: 8px;
-        background: rgba(255, 255, 255, 0.22);
+        background: rgba(var(--ink-rgb), 0.22);
         transition: background 0.2s, width 0.2s;
     }
 
     .rail-tick[data-level="2"]::before { width: 6px; }
     .rail-tick[data-level="3"]::before { width: 4px; }
-    .rail-tick.passed::before { background: rgba(255, 255, 255, 0.55); }
+    .rail-tick.passed::before { background: rgba(var(--ink-rgb), 0.55); }
     .rail-tick:hover::before { background: var(--name-color); width: 10px; }
 
     .rail-tick span {
@@ -425,7 +542,8 @@ body {
         right: 18px;
         width: max-content;
         max-width: 190px;
-        font-size: 0.66rem;
+        font-family: var(--font-serif);
+        font-size: 0.8rem;
         color: var(--text-muted);
         opacity: 0;
         transform: translateX(4px);
@@ -443,7 +561,7 @@ body {
         margin: -3px 0 0 -3px;
         border-radius: 50%;
         background: var(--name-color);
-        box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.9), 0 0 10px rgba(255, 255, 255, 0.35);
+        box-shadow: 0 0 0 3px rgba(var(--bg-rgb), 0.9), 0 0 10px rgba(var(--ink-rgb), 0.35);
         transition: top 0.12s linear;
     }
 
@@ -454,16 +572,17 @@ body {
         width: max-content;
         max-width: 190px;
         text-align: right;
-        font-size: 0.72rem;
+        font-family: var(--font-serif);
+        font-size: 0.86rem;
         font-weight: 500;
-        line-height: 1.35;
+        line-height: 1.3;
         color: var(--name-color);
         transform: translateY(-50%);
         pointer-events: none;
     }
 
     .rail-label[data-level="0"] { color: var(--text-muted); font-weight: 400; }
-    .rail-label[data-level="3"] { font-size: 0.68rem; color: var(--text); font-weight: 400; }
+    .rail-label[data-level="3"] { font-size: 0.8rem; color: var(--text); font-weight: 400; }
 
     .rail-label.pop { animation: rail-pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
 
@@ -484,15 +603,17 @@ body {
 /* ── Garden: index (styled after the old books list) ── */
 
 .garden-title {
-    font-size: 0.9rem;
+    font-family: var(--font-serif);
+    font-variant: small-caps;
+    font-size: 1.4rem;
     font-weight: 400;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
+    letter-spacing: 1.5px;
     color: var(--text-muted);
     margin-bottom: 14px;
 }
 
 .hint {
+    font-family: var(--font-mono);
     font-size: 0.7rem;
     color: var(--text-muted);
     opacity: 0.7;
@@ -533,7 +654,8 @@ body {
 .section-label + .row { border-top: 1px solid var(--border); }
 
 .row-title {
-    font-size: 0.88rem;
+    font-family: var(--font-serif);
+    font-size: 1rem;
     color: var(--text);
     text-decoration: none;
 }
@@ -541,7 +663,8 @@ body {
 .row-title:hover { color: var(--accent); }
 
 .row-tags {
-    font-size: 0.7rem;
+    font-family: var(--font-serif);
+    font-size: 0.9rem;
     color: var(--text-muted);
     opacity: 0.6;
     font-style: italic;
@@ -569,6 +692,7 @@ body {
 /* ── Garden index: tag filter and tag explorer ── */
 
 .tag-filter {
+    font-family: var(--font-mono);
     margin: -32px 0 40px;
     font-size: 0.72rem;
     color: var(--text-muted);
@@ -577,9 +701,9 @@ body {
 .tag-filter-name { font-weight: 500; }
 
 .tag-filter a {
-    color: var(--text);
+    color: var(--accent);
     text-decoration: underline;
-    text-decoration-color: rgba(255, 255, 255, 0.3);
+    text-decoration-color: var(--accent-border);
     text-underline-offset: 3px;
 }
 
@@ -599,4 +723,4 @@ body {
 
 .tag-tree a[aria-current] { border-left-color: var(--tag-color); color: var(--name-color); }
 
-.tag-count { font-size: 0.66rem; opacity: 0.5; }
+.tag-count { font-family: var(--font-mono); font-size: 0.66rem; opacity: 0.5; }

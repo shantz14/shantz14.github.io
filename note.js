@@ -4,6 +4,19 @@
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const currentSlug = document.body.dataset.note || null;
 
+  // Canvas colours come from the active theme (notes.css) and are re-read when it changes.
+  const readTheme = () => {
+    const cs = getComputedStyle(document.documentElement);
+    const v = (name, fallback) => cs.getPropertyValue(name).trim() || fallback;
+    return {
+      ink: v('--ink-rgb', '255, 255, 255'),
+      node: v('--graph-node-rgb', '232, 232, 226'),
+      current: v('--graph-current-rgb', '255, 255, 255'),
+    };
+  };
+  let theme = readTheme();
+  document.addEventListener('themechange', () => { theme = readTheme(); });
+
   // ── Background graph ──
   // Same forces as the graph view (graph.js), but it never cools completely, and every node
   // wanders on a slow random heading, so the layout breathes while links keep it together.
@@ -31,7 +44,7 @@
         const node = {
           id: n.slug, x: Math.cos(a) * r, y: Math.sin(a) * r, vx: 0, vy: 0, deg: 0,
           heading: Math.random() * Math.PI * 2,
-          shade: 215 + Math.floor(Math.random() * 40), // white to off-white
+          shade: 0.45 + Math.random() * 0.2, // per-node opacity, so nodes vary slightly
         };
         byId.set(n.slug, node);
         return node;
@@ -95,19 +108,19 @@
       if (!view) return;
       const sx = (n) => n.x * view.kx + view.x, sy = (n) => n.y * view.ky + view.y;
       ctx.lineWidth = 1;
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.13)';
+      ctx.strokeStyle = `rgba(${theme.ink}, 0.13)`;
       ctx.beginPath();
       for (const [a, b] of edges) { ctx.moveTo(sx(a), sy(a)); ctx.lineTo(sx(b), sy(b)); }
       ctx.stroke();
       for (const n of nodes) {
         const r = 2.5 + Math.sqrt(n.deg) * 1.6;
         const current = n.id === currentSlug;
-        ctx.fillStyle = `rgba(${n.shade}, ${n.shade}, ${n.shade - 6}, ${current ? 0.95 : 0.55})`;
+        ctx.fillStyle = current ? `rgba(${theme.current}, 0.95)` : `rgba(${theme.node}, ${n.shade})`;
         ctx.beginPath();
         ctx.arc(sx(n), sy(n), r, 0, Math.PI * 2);
         ctx.fill();
         if (current) {
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+          ctx.strokeStyle = `rgba(${theme.ink}, 0.4)`;
           ctx.beginPath();
           ctx.arc(sx(n), sy(n), r + 4, 0, Math.PI * 2);
           ctx.stroke();
@@ -128,23 +141,28 @@
       setup(g);
       for (let i = 0; i < 300; i++) tick(); // settle before the first frame
       fit(true);
-      if (reduceMotion) draw();
+      if (reduceMotion) { draw(); document.addEventListener('themechange', () => draw()); }
       else requestAnimationFrame(frame);
     }).catch(() => {});
   })();
 
   // ── Local graph ──
   // A small square above the reading rail showing just this note and the notes it links with.
+  // On the home page (no current note) it shows every linked note in the garden instead.
   // Hover a node for its title, click to open it.
   (function localGraph() {
-    if (!currentSlug || !window.loadGarden) return;
+    const whole = !currentSlug && document.body.classList.contains('home');
+    if ((!currentSlug && !whole) || !window.loadGarden) return;
     const SIZE = 180, PAD = 22;
 
     window.loadGarden().then((garden) => {
-      const near = new Set([currentSlug]);
-      for (const [a, b] of garden.links) {
-        if (a === currentSlug) near.add(b);
-        if (b === currentSlug) near.add(a);
+      // On the home page, every note that links or is linked; otherwise this note and its links.
+      const near = new Set(whole ? garden.links.flat() : [currentSlug]);
+      if (!whole) {
+        for (const [a, b] of garden.links) {
+          if (a === currentSlug) near.add(b);
+          if (b === currentSlug) near.add(a);
+        }
       }
       const titles = new Map(garden.notes.map((n) => [n.slug, n.title]));
       const slugs = [...near].filter((s) => titles.has(s));
@@ -152,7 +170,7 @@
 
       const byId = new Map();
       const nodes = slugs.map((s, i) => {
-        const a = i * 2.4, r = s === currentSlug ? 0 : 40;
+        const a = i * 2.4, r = whole ? 20 + 10 * Math.sqrt(i) : s === currentSlug ? 0 : 40;
         const node = { id: s, title: titles.get(s), x: Math.cos(a) * r, y: Math.sin(a) * r, vx: 0, vy: 0, deg: 0 };
         byId.set(s, node);
         return node;
@@ -200,22 +218,19 @@
       for (const n of nodes) {
         n.sx = SIZE / 2 + (n.x - cx) * k;
         n.sy = SIZE / 2 + (n.y - cy) * k;
-        n.r = n.id === currentSlug ? 5 : 3 + Math.sqrt(n.deg) * 0.8;
+        n.r = n.id === currentSlug ? 5 : (whole ? 2.5 : 3) + Math.sqrt(n.deg) * 0.8;
       }
 
       const box = document.createElement('nav');
       box.className = 'local-graph';
-      box.setAttribute('aria-label', 'Local graph');
-      const heading = document.createElement('p');
-      heading.className = 'side-label';
-      heading.textContent = 'Local graph';
+      box.setAttribute('aria-label', 'Neighbourhood');
       const canvas = document.createElement('canvas');
       const tip = document.createElement('div');
       tip.className = 'local-graph-tip';
       const frame = document.createElement('div');
       frame.className = 'local-graph-frame';
       frame.append(canvas, tip);
-      box.append(heading, frame);
+      box.append(frame);
       document.body.append(box);
 
       const dpr = devicePixelRatio || 1;
@@ -229,7 +244,7 @@
         ctx.lineWidth = 1;
         for (const [a, b] of edges) {
           const lit = hover && (a === hover || b === hover);
-          ctx.strokeStyle = lit ? 'rgba(255, 255, 255, 0.5)' : 'rgba(255, 255, 255, 0.16)';
+          ctx.strokeStyle = lit ? `rgba(${theme.ink}, 0.5)` : `rgba(${theme.ink}, 0.16)`;
           ctx.beginPath();
           ctx.moveTo(a.sx, a.sy);
           ctx.lineTo(b.sx, b.sy);
@@ -237,12 +252,12 @@
         }
         for (const n of nodes) {
           const current = n.id === currentSlug;
-          ctx.fillStyle = current || n === hover ? 'rgba(255, 255, 255, 0.95)' : 'rgba(225, 225, 219, 0.55)';
+          ctx.fillStyle = current || n === hover ? `rgba(${theme.current}, 0.95)` : `rgba(${theme.node}, 0.55)`;
           ctx.beginPath();
           ctx.arc(n.sx, n.sy, n.r, 0, Math.PI * 2);
           ctx.fill();
           if (current) {
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+            ctx.strokeStyle = `rgba(${theme.ink}, 0.4)`;
             ctx.beginPath();
             ctx.arc(n.sx, n.sy, n.r + 4, 0, Math.PI * 2);
             ctx.stroke();
@@ -282,6 +297,28 @@
 
       tip.hidden = true;
       draw();
+      document.addEventListener('themechange', () => draw());
+    }).catch(() => {});
+  })();
+
+  // ── Explore (home page) ──
+  // A handful of random notes from the garden, filled in once the garden index loads.
+  (function exploreBox() {
+    const box = document.getElementById('home-explore');
+    if (!box || !window.loadGarden) return;
+    window.loadGarden().then((garden) => {
+      const notes = [...garden.notes].sort(() => Math.random() - 0.5).slice(0, 8);
+      if (!notes.length) return;
+      const list = box.querySelector('ul');
+      for (const n of notes) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = '/notes/' + n.slug;
+        a.textContent = n.title;
+        li.append(a);
+        list.append(li);
+      }
+      box.hidden = false;
     }).catch(() => {});
   })();
 
@@ -290,7 +327,7 @@
   // point where it becomes the one being read, and the current heading's name rides beside the marker.
   (function readingRail() {
     const content = document.getElementById('content');
-    if (!content || !currentSlug) return;
+    if (!content || !(currentSlug || 'rail' in document.body.dataset)) return;
     const title = content.querySelector('h1');
     const headings = [...content.querySelectorAll('h1, h2, h3')].filter((h) => h !== title && h.id);
 

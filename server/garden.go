@@ -428,25 +428,14 @@ var gardenTemplates = template.Must(template.New("").Funcs(template.FuncMap{
 	"dot":        dot,
 }).ParseFS(templateFS, "templates/*.html"))
 
-// tagPalette holds pastel colours that read well on the dark background.
-var tagPalette = []string{
-	"#a5f3fc", // cyan
-	"#fca5a5", // red
-	"#fcd34d", // amber
-	"#86efac", // green
-	"#c4b5fd", // violet
-	"#f9a8d4", // pink
-	"#fdba74", // orange
-	"#93c5fd", // blue
-	"#5eead4", // teal
-	"#d9f99d", // lime
-}
+// tagPaletteSize is how many tag colours each theme defines, as --tag-0 ... --tag-9 in notes.css.
+const tagPaletteSize = 10
 
 // tagColor picks a colour from the tag's top level, so cs/linux and cs/rust share one.
 func tagColor(tag string) template.CSS {
 	h := fnv.New32a()
 	h.Write([]byte(topTag(tag)))
-	return template.CSS(tagPalette[h.Sum32()%uint32(len(tagPalette))])
+	return template.CSS(fmt.Sprintf("var(--tag-%d)", h.Sum32()%tagPaletteSize))
 }
 
 func topTag(tag string) string {

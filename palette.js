@@ -12,6 +12,22 @@
   };
   const go = (url) => () => { location.href = url; };
 
+  // ── Themes ──
+  // Colours live in notes.css under :root[data-theme="..."]. The choice is kept in localStorage;
+  // a one-line script in each page's <head> applies it before first paint so there's no flash.
+  const THEMES = [
+    { id: 'graphite', name: 'Dark' },
+    { id: 'sage', name: 'Warm' },
+    { id: 'paper', name: 'Light' },
+  ];
+
+  function setTheme(id) {
+    document.documentElement.dataset.theme = id;
+    try { localStorage.setItem('theme', id); } catch {}
+    document.dispatchEvent(new CustomEvent('themechange', { detail: id }));
+  }
+  window.setTheme = setTheme;
+
   // The garden index (notes, tags, links) is fetched once, on first use, and shared with graph.js.
   let gardenPromise = null;
   window.loadGarden = () => {
@@ -42,7 +58,8 @@
     { name: 'Go to Books', run: go('/notes/#books') },
     { name: 'Go to Projects', run: section('projects') },
     { name: 'Go to Comments', run: section('comments') },
-    { name: 'Open Resume', run: go('/resume.pdf') },
+    { name: 'Open Resume', run: () => window.open('/resume.pdf', '_blank', 'noopener') },
+    ...THEMES.map((t) => ({ name: `Theme: ${t.name}`, run: () => setTheme(t.id) })),
   ];
 
   const MODES = {
@@ -389,4 +406,64 @@
   document.addEventListener('click', (e) => {
     if (e.target.closest?.('[data-open-graph]')) { e.preventDefault(); openGraph(); }
   });
+})();
+
+// Vim-style scrolling: hold j/k to glide down/up, ctrl-d/ctrl-u to glide half a screen.
+// Ignored while typing in a field or while the palette or graph view is open.
+(() => {
+  const SPEED = 1100; // px per second while j/k is held
+  const held = { j: false, k: false };
+  let velocity = 0, pending = 0, carry = 0, raf = 0, last = 0;
+
+  const typing = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+  const overlayOpen = () => document.querySelector('.cp-backdrop:not([hidden]), .gg-backdrop:not([hidden])');
+
+  function step(t) {
+    const dt = Math.min(0.05, (t - last) / 1000);
+    last = t;
+    const dir = (held.j ? 1 : 0) - (held.k ? 1 : 0);
+    velocity += (dir * SPEED - velocity) * Math.min(1, dt * 10); // ease in on press, out on release
+    const glide = pending * Math.min(1, dt * 9); // half-page jumps close the gap exponentially
+    pending -= glide;
+    if (Math.abs(pending) < 0.5) pending = 0;
+
+    const total = velocity * dt + glide + carry;
+    const px = Math.trunc(total);
+    carry = total - px;
+    const before = scrollY;
+    if (px) scrollBy(0, px);
+    // Hit the top or bottom: drop whatever motion is left.
+    if (px && scrollY === before) { pending = 0; carry = 0; if (!dir) velocity = 0; }
+
+    if (dir || Math.abs(velocity) > 4 || pending) raf = requestAnimationFrame(step);
+    else { velocity = 0; carry = 0; raf = 0; }
+  }
+
+  function run() {
+    if (raf) return;
+    last = performance.now();
+    raf = requestAnimationFrame(step);
+  }
+
+  addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || e.altKey || e.metaKey || typing(e.target) || overlayOpen()) return;
+    const key = e.key.toLowerCase();
+    if (!e.ctrlKey && !e.shiftKey && (key === 'j' || key === 'k')) {
+      e.preventDefault();
+      held[key] = true;
+      run();
+    } else if (e.ctrlKey && !e.shiftKey && (key === 'd' || key === 'u')) {
+      e.preventDefault(); // also keeps the browser's bookmark / view-source shortcuts out of the way
+      const half = (innerHeight / 2) * (key === 'd' ? 1 : -1);
+      // Same direction stacks (d d d), reversing starts fresh from here.
+      pending = Math.sign(pending) === Math.sign(half) ? pending + half : half;
+      run();
+    }
+  });
+
+  addEventListener('keyup', (e) => {
+    const key = e.key.toLowerCase();
+    if (key in held) held[key] = false;
+  });
+  addEventListener('blur', () => { held.j = held.k = false; });
 })();

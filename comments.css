@@ -32,8 +32,8 @@
   --color-danger-fg: #f85149;
   --color-social-reaction-bg-hover: #21262d;
   --color-social-reaction-bg-reacted-hover: #0c2d6b;
-  --font-sans: -apple-system, "BlinkMacSystemFont", "Segoe UI", "Helvetica", "Arial", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
-  --font-mono: ui-monospace, "SFMono-Regular", "Menlo", "Monaco", "Consolas", "Liberation Mono", "Courier New", monospace;
+  --font-sans: "Inter", -apple-system, "BlinkMacSystemFont", "Segoe UI", "Helvetica", "Arial", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", "Menlo", "Monaco", "Consolas", "Liberation Mono", "Courier New", monospace;
 
   margin-top: 16px;
   font-family: var(--font-sans);
@@ -61,7 +61,71 @@
 .gc button:disabled { cursor: default; }
 .gc img { display: block; max-width: 100%; }
 .gc textarea { resize: vertical; }
-.gc textarea::placeholder { color: #9ca3af; opacity: 1; }
+/* Theme overrides for the colour variables above (the default .gc block is Graphite). */
+:root[data-theme="sage"] .gc {
+  --color-btn-text: #d9d6cd;
+  --color-btn-bg: rgb(52 53 56 / 80%);
+  --color-btn-border: rgb(236 232 220 / 10%);
+  --color-btn-hover-bg: rgb(52 53 56 / 50%);
+  --color-btn-hover-border: #9b988f;
+  --color-btn-active-bg: rgb(40 41 44 / 50%);
+  --color-btn-active-border: #7a776f;
+  --color-btn-primary-text: #1d1e20;
+  --color-btn-primary-bg: #a8b98c;
+  --color-btn-primary-border: rgb(236 232 220 / 10%);
+  --color-btn-primary-hover-bg: #bacb9d;
+  --color-btn-primary-disabled-text: rgb(236 232 220 / 50%);
+  --color-btn-primary-disabled-bg: rgb(168 185 140 / 50%);
+  --color-action-list-item-default-hover-bg: rgb(155 152 143 / 12%);
+  --color-segmented-control-bg: rgb(155 152 143 / 10%);
+  --color-segmented-control-button-selected-border: #7a776f;
+  --color-fg-default: #d9d6cd;
+  --color-fg-muted: #9b988f;
+  --color-canvas-overlay: rgb(34 35 38 / 92%);
+  --color-border-default: #3a3b3e;
+  --color-border-muted: #2c2d30;
+  --color-neutral-muted: rgb(155 152 143 / 5%);
+  --color-accent-fg: #a8b98c;
+  --color-accent-emphasis: #d99a4e;
+  --color-accent-muted: rgb(168 185 140 / 40%);
+  --color-accent-subtle: rgb(168 185 140 / 10%);
+  --color-social-reaction-bg-hover: #2c2d30;
+  --color-social-reaction-bg-reacted-hover: #3a4030;
+}
+
+:root[data-theme="paper"] .gc {
+  --color-btn-text: #2f2d29;
+  --color-btn-bg: rgb(236 233 225 / 90%);
+  --color-btn-border: rgb(28 27 24 / 14%);
+  --color-btn-hover-bg: rgb(226 222 213 / 90%);
+  --color-btn-hover-border: #9a968d;
+  --color-btn-active-bg: rgb(218 214 204 / 90%);
+  --color-btn-active-border: #8a867d;
+  --color-btn-primary-text: #ffffff;
+  --color-btn-primary-bg: #2b6a8a;
+  --color-btn-primary-border: rgb(28 27 24 / 14%);
+  --color-btn-primary-hover-bg: #235a76;
+  --color-btn-primary-disabled-text: rgb(255 255 255 / 70%);
+  --color-btn-primary-disabled-bg: rgb(43 106 138 / 50%);
+  --color-action-list-item-default-hover-bg: rgb(28 27 24 / 6%);
+  --color-segmented-control-bg: rgb(28 27 24 / 6%);
+  --color-segmented-control-button-selected-border: #8a867d;
+  --color-fg-default: #2f2d29;
+  --color-fg-muted: #6b6862;
+  --color-canvas-overlay: rgb(250 249 245 / 97%);
+  --color-border-default: #d6d2c8;
+  --color-border-muted: #e4e0d7;
+  --color-neutral-muted: rgb(28 27 24 / 4%);
+  --color-accent-fg: #2b6a8a;
+  --color-accent-emphasis: #2b6a8a;
+  --color-accent-muted: rgb(43 106 138 / 40%);
+  --color-accent-subtle: rgb(43 106 138 / 10%);
+  --color-danger-fg: #c62828;
+  --color-social-reaction-bg-hover: #ebe7de;
+  --color-social-reaction-bg-reacted-hover: #d9e6ee;
+}
+
+.gc textarea::placeholder { color: var(--color-fg-muted); opacity: 1; }
 
 .gc a { color: var(--color-accent-fg); }
 .gc a:hover { text-decoration: underline; }
@@ -135,6 +199,8 @@
 }
 
 .gc a.btn-primary { display: inline-flex; align-items: center; color: var(--color-btn-primary-text); }
+/* Beat the page-wide #content a link colour, which would otherwise colour the button text. */
+#content .gc a.btn-primary { color: var(--color-btn-primary-text); text-decoration: none; }
 .gc .btn .octicon { vertical-align: bottom; }
 .gc .ml-1 { margin-left: 4px; }
 .gc .mr-2 { margin-right: 8px; }

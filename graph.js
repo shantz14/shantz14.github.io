@@ -341,8 +341,8 @@ let autoFit = true; // keep the whole graph in view until the user pans or zooms
       text: cssVar('--name-color', '') || cssVar('--text', '#d4d4d4'),
       node: cssVar('--text-muted', '#aaaaaa'),
       label: cssVar('--text-muted', '#aaaaaa'),
-      line: 'rgba(255, 255, 255, 0.28)',
-      faintLine: 'rgba(255, 255, 255, 0.08)',
+      line: `rgba(${cssVar('--ink-rgb', '255, 255, 255')}, 0.28)`,
+      faintLine: `rgba(${cssVar('--ink-rgb', '255, 255, 255')}, 0.08)`,
       accentLine: accent,
     };
     returnFocus = document.activeElement;
