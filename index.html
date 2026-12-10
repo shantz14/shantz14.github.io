@@ -15,6 +15,7 @@
         <script src="/palette.js" defer></script>
         <script src="/analytics.js" defer></script>
         <script src="/note.js" defer></script>
+        <script src="/banner.js" defer></script>
         <title>Isaac Schwarz</title>
     </head>
 
@@ -22,11 +23,12 @@
 
         <div class="page-wrap">
             <article id="content">
+                <div class="banner" data-scene="peaks" aria-hidden="true"></div>
                 <h1>Isaac Schwarz</h1>
                 <p>
                     I'm a software engineer with a B.S. in Computer Science from Northern Arizona University.
                     I'm currently working on a container orchestrator in Go, a distributed key-value store in Rust... and my
-                    homelab cluster. You can find my <a href="/resume.pdf" target="_blank" rel="noopener">resume</a> here.
+                    homelab. Here's my <a href="/resume.pdf" target="_blank" rel="noopener">resume</a>.
                 </p>
 
                 <div class="icons">
@@ -41,29 +43,39 @@
                 <h2 id="projects">Projects</h2>
 
                 <section class="project">
+                    <h3 id="hold">Hold
+                        <span class="project-links"><a href="https://github.com/shantz14/hold" title="GitHub"><i class="fa-brands fa-github"></i></a></span>
+                    </h3>
+                    <p class="project-tagline">Replicated key-value store</p>
+                    <div class="tags">
+                        <span class="ptag" data-lang="rust">Rust</span>
+                        <span class="ptag" data-lang="grpc">gRPC</span>
+                        <span class="ptag" data-lang="tonic">tonic</span>
+                    </div>
+                    <p>
+                        A highly available, distributed key-value store that serves as the backend for <a href="#dinghy">Dinghy</a>. Replication with the <a href="/notes/raft-consensus-algorithm">Raft</a> consensus algorithm keeps the store available through node crashes and faulty network connections, and <strong>MVCC</strong> provides optimistic concurrency and revision history. Every write is checksummed and appended to a rotating write-ahead log before it is applied, and periodic snapshots keep recovery fast after a crash.
+                    </p>
+                </section>
+
+                <section class="project">
                     <h3 id="dinghy">Dinghy
                         <span class="project-links"><a href="https://github.com/shantz14/dinghy" title="GitHub"><i class="fa-brands fa-github"></i></a></span>
                     </h3>
+                    <p class="project-tagline">Container orchestrator</p>
                     <div class="tags">
                         <span class="ptag" data-lang="go">Go</span>
-                        <span class="ptag" data-lang="rust">Rust</span>
                         <span class="ptag" data-lang="grpc">gRPC</span>
                     </div>
                     <p>
-                        A container orchestrator modeled on Kubernetes architecture. Control plane written in <strong>Go</strong>,
-                        cluster state stored in a Raft-replicated key-value store written in <strong>Rust</strong>.
+                        A container orchestrator modeled on Kubernetes architecture. An API server accepts declarative specs, applied from the <strong>dingctl</strong> command-line tool, and a scheduler places containers onto nodes while controllers run reconciliation loops to drive the cluster toward its desired state. Cluster state lives in <a href="#hold">Hold</a>, which the control plane talks to over <strong>gRPC</strong>.
                     </p>
-                    <ul>
-                        <li>Scheduler places containers onto nodes; controllers run reconciliation loops to drive the cluster toward its declared desired state.</li>
-                        <li>Distributed key-value store in <strong>Rust</strong>, replicated with the <a href="/notes/raft-consensus-algorithm">Raft</a> consensus algorithm.</li>
-                        <li>The <strong>Go</strong> control plane and <strong>Rust</strong> store communicate over <strong>gRPC</strong>, with the interface defined in Protocol Buffers.</li>
-                    </ul>
                 </section>
 
                 <section class="project">
                     <h3 id="homelab">Homelab
                         <span class="project-links"><a href="https://github.com/shantz14/homelab" title="GitHub"><i class="fa-brands fa-github"></i></a></span>
                     </h3>
+                    <p class="project-tagline">Self-hosted Kubernetes cluster</p>
                     <div class="tags">
                         <span class="ptag" data-lang="k3s">k3s</span>
                         <span class="ptag" data-lang="terraform">Terraform</span>
@@ -72,31 +84,20 @@
                         <span class="ptag" data-lang="flux">Flux</span>
                     </div>
                     <p>
-                        A virtualized Linux homelab on <strong>Proxmox</strong> hosting a <strong>Kubernetes</strong> (k3s) cluster,
-                        with infrastructure managed as code in <strong>Terraform</strong>.
+                        A three-node <strong>Kubernetes</strong> (k3s) cluster that runs this site and my other services. <strong>Terraform</strong> provisions two VMs on a <strong>Proxmox</strong> host that, together with a Raspberry Pi 5, make up the cluster's nodes, and <strong>Ansible</strong> configures all three machines and installs k3s. GitOps with <strong>Flux</strong> keeps the cluster in sync with the GitHub repository, so the repo is a declarative description of everything that runs. <strong>Traefik</strong> and a <strong>Cloudflare Tunnel</strong> serve public services, <strong>Tailscale</strong> provides private access, and <strong>Prometheus</strong>, <strong>Grafana</strong> and Alertmanager handle monitoring and alerting.
                     </p>
-                    <ul>
-                        <li>Node configuration with <strong>Ansible</strong>; cluster workloads deployed via GitOps with <strong>Flux</strong>.</li>
-                        <li>Monitoring and alerting for the cluster and its services with <strong>Prometheus</strong>, <strong>Grafana</strong> dashboards, and Alertmanager.</li>
-                    </ul>
                 </section>
 
                 <section class="project">
                     <h3 id="contingent">ConTiNGENT</h3>
+                    <p class="project-tagline">Generative NVMe testing from formal specs</p>
                     <div class="tags">
                         <span class="ptag" data-lang="rust">Rust</span>
                         <span class="ptag" data-lang="tlaplus">TLA+</span>
                     </div>
                     <p>
-                        An NVMe testing tool for <strong>Sandisk</strong> driven by formal specifications. Correct device behavior is described
-                        in <a href="/notes/tla">TLA+</a>, and a <strong>Rust</strong> execution engine issues commands against an NVMe device.
+                        A testing tool built for <strong>Sandisk</strong> that drives a real NVMe drive from a formal specification. The expected behavior of the device is written in <a href="/notes/tla">TLA+</a>, and the TLC model checker runs it in generate mode, producing random sequences of NVMe operations such as Identify, Write, Read and Format. Each operation calls a <strong>Rust</strong> execution engine that issues the real command through nvme-cli and feeds the parsed result back into the model, so actual drive state becomes part of the checked state space. When the device diverges from the spec, TLC stops with a step-by-step trace showing how it got there.
                     </p>
-                    <ul>
-                        <li><strong>TLA+</strong> specifications create an abstract representation of the NVMe drive and define behavior to test.</li>
-                        <li><strong>TLA+</strong> instrumentation uses community module "escape hatches" to interact with the Rust execution engine and incorporate real drive state into the abstract state-space.</li>
-                        <li>The <strong>Rust</strong> execution engine translates messages from <strong>TLA+</strong> into nvme-cli commands, executes them, and returns parsed results.</li>
-                        <li>If an invalid state is reached, the <strong>TLA+</strong> process throws an error and returns a detailed trace showing how it was reached.</li>
-                    </ul>
                 </section>
 
                 <section class="project">
@@ -106,48 +107,41 @@
                             <a href="https://github.com/shantz14/nytrpg" title="GitHub"><i class="fa-brands fa-github"></i></a>
                         </span>
                     </h3>
+                    <p class="project-tagline">Multiplayer browser RPG</p>
                     <div class="tags">
                         <span class="ptag" data-lang="go">Go</span>
                         <span class="ptag" data-lang="typescript">TypeScript</span>
                         <span class="ptag" data-lang="canvas">Canvas</span>
                     </div>
                     <p>
-                        A web-based RPG built around New York Times games.
-                        Backend powered by <strong>Go</strong> with gorilla/websocket;
-                        frontend built on <strong>Canvas</strong> and <strong>TypeScript</strong>.
+                        A multiplayer browser RPG built around daily New York Times&ndash;style puzzles. Players move around a shared world, chat in real time, and compete on daily Wordle leaderboards ranked by guesses and solve time. The <strong>Go</strong> backend runs a tick-based game loop with a spatial grid and streams state over concurrent <strong>WebSockets</strong>, with <strong>SQLite</strong> for accounts and results. The client is written in <strong>TypeScript</strong> and drawn on <strong>Canvas</strong>. It runs in Docker Compose behind Caddy on AWS EC2, with tests in GitHub Actions.
                     </p>
-                    <ul>
-                        <li>Concurrent WebSockets for live gameplay features.</li>
-                        <li>REST API backed by SQLite for asynchronous features.</li>
-                        <li>Containerized with Docker and deployed on AWS through a GitHub Actions CI pipeline.</li>
-                    </ul>
                 </section>
 
                 <section class="project">
                     <h3 id="httpgo">HttpGo
                         <span class="project-links"><a href="https://github.com/shantz14/httpgo" title="GitHub"><i class="fa-brands fa-github"></i></a></span>
                     </h3>
+                    <p class="project-tagline">HTTP/1.1 server from scratch</p>
                     <div class="tags">
                         <span class="ptag" data-lang="go">Go</span>
                     </div>
                     <p>
-                        HTTP/1.1 functionality written from scratch in <strong>Go</strong>.
-                        Multithreaded handling of concurrent requests.
+                        An HTTP/1.1 server written from scratch in <strong>Go</strong> on top of raw TCP connections, handling concurrent requests with goroutines. It supports keep-alive connections, timeouts, graceful shutdown, gzip compression and structured request logging. Chunked transfer encoding, caching with ETags, range requests and reverse proxying are next.
                     </p>
-                    <ul>
-                        <li>Working on chunked transfer encoding.</li>
-                        <li>Adding reverse proxy functionality.</li>
-                    </ul>
                 </section>
 
                 <section class="project">
                     <h3 id="vi">Vi
                         <span class="project-links"><a href="https://github.com/shantz14/vi" title="GitHub"><i class="fa-brands fa-github"></i></a></span>
                     </h3>
+                    <p class="project-tagline">Terminal text editor</p>
                     <div class="tags">
                         <span class="ptag" data-lang="rust">Rust</span>
                     </div>
-                    <p>Vi editor clone written in <strong>Rust</strong>.</p>
+                    <p>
+                        A clone of the vi text editor written in <strong>Rust</strong> on top of crossterm, with normal, insert, visual and command modes, vi motions and a custom text buffer, running directly in the terminal.
+                    </p>
                 </section>
 
                 <h2 id="comments-heading">Comments</h2>

@@ -37,7 +37,7 @@
     --lang-go: 93,201,192;   --lang-rust: 232,131,90;    --lang-typescript: 107,159,212;
     --lang-canvas: 212,168,83; --lang-tlaplus: 181,159,224; --lang-grpc: 127,201,127;
     --lang-k3s: 107,159,212; --lang-terraform: 167,139,250; --lang-prometheus: 232,106,90;
-    --lang-ansible: 224,122,168; --lang-flux: 91,184,232;
+    --lang-ansible: 224,122,168; --lang-flux: 91,184,232; --lang-tonic: 190,204,110;
 
     --tag-0: #a5f3fc; --tag-1: #fca5a5; --tag-2: #fcd34d; --tag-3: #86efac; --tag-4: #c4b5fd;
     --tag-5: #f9a8d4; --tag-6: #fdba74; --tag-7: #93c5fd; --tag-8: #5eead4; --tag-9: #d9f99d;
@@ -68,7 +68,7 @@
     --lang-go: 143,184,168;  --lang-rust: 217,154,78;    --lang-typescript: 143,165,184;
     --lang-canvas: 201,173,106; --lang-tlaplus: 176,160,192; --lang-grpc: 168,185,140;
     --lang-k3s: 143,165,184; --lang-terraform: 168,154,184; --lang-prometheus: 201,128,104;
-    --lang-ansible: 196,147,163; --lang-flux: 142,176,192;
+    --lang-ansible: 196,147,163; --lang-flux: 142,176,192; --lang-tonic: 178,180,122;
 
     --tag-0: #a8b98c; --tag-1: #d99a4e; --tag-2: #c98068; --tag-3: #c9ad6a; --tag-4: #b0a0c0;
     --tag-5: #8fb8a8; --tag-6: #c493a3; --tag-7: #8fa5b8; --tag-8: #b8a88f; --tag-9: #9fb07a;
@@ -99,7 +99,7 @@
     --lang-go: 22,120,112;   --lang-rust: 172,80,36;     --lang-typescript: 40,94,156;
     --lang-canvas: 140,100,16; --lang-tlaplus: 104,76,164; --lang-grpc: 46,122,56;
     --lang-k3s: 40,94,156;   --lang-terraform: 96,66,184; --lang-prometheus: 176,56,42;
-    --lang-ansible: 164,56,106; --lang-flux: 26,112,160;
+    --lang-ansible: 164,56,106; --lang-flux: 26,112,160; --lang-tonic: 104,116,24;
 
     --tag-0: #0e7490; --tag-1: #b91c1c; --tag-2: #a16207; --tag-3: #15803d; --tag-4: #6d28d9;
     --tag-5: #be185d; --tag-6: #c2410c; --tag-7: #1d4ed8; --tag-8: #0f766e; --tag-9: #4d7c0f;

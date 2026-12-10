@@ -1,5 +1,47 @@
 /* Home page. Builds on notes.css (loaded first): the home page is laid out like a note. */
 
+/* Left-aligned on the home page; note pages keep notes.css's justified text. */
+#content p { text-align: left; hyphens: manual; }
+
+/* ── Banner ── a pencil sketch across the top of the column (drawn by banner.js). */
+.banner {
+  margin: -64px -48px 28px;
+  aspect-ratio: 720 / 200;
+  overflow: hidden;
+  /* Fade the drawing out at the edges like a sketch on paper. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent), linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to bottom, #000 70%, transparent), linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.banner svg { display: block; width: 100%; height: 100%; }
+
+.banner path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: banner-sketch 0.9s ease-out var(--d, 0s) forwards;
+}
+
+.banner .s1 { stroke: rgba(var(--ink-rgb), 0.78); stroke-width: 1.1; }
+.banner .s2 { stroke: rgba(var(--ink-rgb), 0.45); stroke-width: 0.8; }
+.banner .s3 { stroke: rgba(var(--ink-rgb), 0.26); stroke-width: 0.7; }
+.banner .dot { stroke-width: 1.5; }
+.banner .s1.dot { stroke-width: 1.9; }
+
+@keyframes banner-sketch { to { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .banner path { animation: none; stroke-dashoffset: 0; }
+}
+
+@media (max-width: 768px) {
+  .banner { margin: -64px -28px 24px; }
+}
+
 /* Social icons under the intro. */
 .icons {
   display: flex;
@@ -37,6 +79,14 @@
 }
 
 .project-links { display: flex; gap: 12px; flex-shrink: 0; }
+
+/* One-line summary under the project name. */
+#content .project-tagline {
+  margin: -2px 0 10px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
 
 #content .project-links a {
   color: var(--text-muted);
@@ -76,6 +126,7 @@
 .ptag[data-lang="prometheus"] { --c: var(--lang-prometheus); }
 .ptag[data-lang="ansible"]    { --c: var(--lang-ansible); }
 .ptag[data-lang="flux"]       { --c: var(--lang-flux); }
+.ptag[data-lang="tonic"]      { --c: var(--lang-tonic); }
 
 /* Em-dash bullets for project details. */
 #content .project ul { list-style: none; padding-left: 0; }
