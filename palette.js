@@ -467,3 +467,46 @@
   });
   addEventListener('blur', () => { held.j = held.k = false; });
 })();
+
+// Links marked data-copy="text" copy that text instead of navigating, and flash a small
+// "Copied to clipboard" toast. The href stays as a fallback (e.g. mailto:) without JS.
+(() => {
+  let toast = null, hideTimer = 0;
+
+  function showToast(text) {
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.className = 'copy-toast';
+      toast.setAttribute('role', 'status');
+      document.body.append(toast);
+    }
+    toast.textContent = text;
+    toast.classList.add('show');
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => toast.classList.remove('show'), 1600);
+  }
+
+  function legacyCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.append(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  }
+
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-copy]');
+    if (!el) return;
+    e.preventDefault();
+    const text = el.dataset.copy;
+    const done = () => showToast('Copied to clipboard');
+    const fail = () => (legacyCopy(text) ? done() : showToast(text));
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fail);
+    else fail();
+  });
+})();

@@ -261,3 +261,28 @@
 }
 
 .cp-footer kbd { font-family: var(--font-mono, 'IBM Plex Mono', monospace); }
+
+/* ── Copy toast ─────────────────────────────────── */
+
+.copy-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 32px;
+  z-index: 60;
+  padding: 8px 14px;
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 0.82rem;
+  color: var(--text, #d4d4d4);
+  background: var(--bg, #111111);
+  border: 1px solid rgba(var(--ink-rgb, 255, 255, 255), 0.14);
+  border-radius: 6px;
+  box-shadow: 0 10px 30px rgba(var(--shadow-rgb, 0, 0, 0), 0.35);
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  pointer-events: none;
+  transition: opacity 0.18s, transform 0.18s;
+}
+
+.copy-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) { .copy-toast { transition: none; } }

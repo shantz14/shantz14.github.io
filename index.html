@@ -13,12 +13,12 @@
         <link rel="stylesheet" href="/palette.css">
         <script src="/comments.js" defer></script>
         <script src="/palette.js" defer></script>
+        <script src="/analytics.js" defer></script>
         <script src="/note.js" defer></script>
         <title>Isaac Schwarz</title>
     </head>
 
     <body class="home" data-rail>
-        <canvas id="note-graph-bg" aria-hidden="true"></canvas>
 
         <div class="page-wrap">
             <article id="content">
@@ -30,7 +30,7 @@
                 </p>
 
                 <div class="icons">
-                    <a href="mailto:isaacschwarz11@gmail.com" title="Email"><i class="fa-solid fa-envelope"></i></a>
+                    <a href="mailto:isaacschwarz11@gmail.com" title="Copy email" data-copy="isaacschwarz11@gmail.com"><i class="fa-solid fa-envelope"></i></a>
                     <a href="https://github.com/shantz14" title="GitHub"><i class="fa-brands fa-github"></i></a>
                     <a href="https://www.linkedin.com/in/isaac-schwarz-15b55617a/" title="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
                     <a href="https://www.instagram.com/shantz1111111111111/" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
@@ -153,13 +153,6 @@
                 <h2 id="comments-heading">Comments</h2>
                 <div id="comments" class="gc"></div>
             </article>
-
-            <aside class="note-side">
-                <section class="side-box" id="home-explore" hidden>
-                    <p class="side-label">Notes</p>
-                    <ul></ul>
-                </section>
-            </aside>
         </div>
     </body>
 

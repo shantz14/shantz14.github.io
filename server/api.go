@@ -64,29 +64,42 @@ type rateLimiter struct {
 	mu     sync.Mutex
 	limit  int
 	window time.Duration
-	hits   map[int64][]time.Time
+	hits   map[string][]time.Time
 }
 
 func newRateLimiter(limit int, window time.Duration) *rateLimiter {
-	return &rateLimiter{limit: limit, window: window, hits: map[int64][]time.Time{}}
+	return &rateLimiter{limit: limit, window: window, hits: map[string][]time.Time{}}
 }
 
-func (l *rateLimiter) Allow(userID int64) bool {
+// Allow records a hit for key and reports whether it is within the limit.
+func (l *rateLimiter) Allow(key string) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	now := time.Now()
-	recent := l.hits[userID][:0]
-	for _, t := range l.hits[userID] {
+	recent := l.hits[key][:0]
+	for _, t := range l.hits[key] {
 		if now.Sub(t) < l.window {
 			recent = append(recent, t)
 		}
 	}
 	if len(recent) >= l.limit {
-		l.hits[userID] = recent
+		l.hits[key] = recent
 		return false
 	}
-	l.hits[userID] = append(recent, now)
+	l.hits[key] = append(recent, now)
 	return true
+}
+
+// Sweep forgets keys with no hits inside the window, so one-off visitors don't pile up.
+func (l *rateLimiter) Sweep() {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	now := time.Now()
+	for k, hits := range l.hits {
+		if len(hits) == 0 || now.Sub(hits[len(hits)-1]) >= l.window {
+			delete(l.hits, k)
+		}
+	}
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
@@ -320,7 +333,7 @@ func (s *Server) handleCreateComment(w http.ResponseWriter, r *http.Request, vie
 		}
 	}
 
-	if !s.limiter.Allow(viewer.ID) {
+	if !s.limiter.Allow(strconv.FormatInt(viewer.ID, 10)) {
 		writeError(w, http.StatusTooManyRequests, "you're commenting too fast, try again in a minute")
 		return
 	}

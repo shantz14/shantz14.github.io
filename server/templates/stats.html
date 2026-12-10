@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        {{template "head"}}
+        <meta name="robots" content="noindex">
+        <title>Stats — Isaac Schwarz</title>
+        <style>
+            .stats-wrap { max-width: 860px; }
+            .stats-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+            .stats-head h1 { font-family: var(--font-serif); font-weight: 500; font-size: 1.85rem; color: var(--name-color); }
+            .stats-ranges { display: flex; gap: 4px; font-family: var(--font-mono); font-size: 0.72rem; }
+            .stats-ranges a { color: var(--text-muted); text-decoration: none; padding: 3px 8px; border: 1px solid transparent; border-radius: 4px; }
+            .stats-ranges a:hover { color: var(--name-color); }
+            .stats-ranges a[aria-current="true"] { color: var(--name-color); border-color: var(--border); background: rgba(var(--ink-rgb), 0.05); }
+
+            .stats-totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 32px; }
+            .stats-total { padding: 14px 16px; border: 1px solid var(--border); border-radius: 6px; }
+            .stats-total b { display: block; font-size: 1.6rem; font-weight: 500; color: var(--name-color); font-variant-numeric: tabular-nums; }
+            .stats-total span { font-size: 0.74rem; color: var(--text-muted); }
+
+            .stats-label { font-family: var(--font-serif); font-variant: small-caps; letter-spacing: 0.5px; color: var(--text-muted); margin: 0 0 10px; }
+
+            .stats-chart { display: flex; align-items: flex-end; gap: 2px; height: 140px; padding-bottom: 1px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
+            .stats-day { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; }
+            .stats-day i { position: absolute; bottom: 0; left: 0; right: 0; border-radius: 2px 2px 0 0; }
+            .stats-day .v { background: rgba(var(--ink-rgb), 0.18); }
+            .stats-day .u { background: rgba(var(--ink-rgb), 0.55); left: 25%; right: 25%; }
+            .stats-day:hover .v { background: rgba(var(--ink-rgb), 0.3); }
+            .stats-axis { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.64rem; color: var(--text-muted); margin-bottom: 8px; }
+            .stats-legend { display: flex; gap: 14px; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 36px; }
+            .stats-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+            .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 40px; }
+            .stats-grid .wide { grid-column: 1 / -1; }
+            .stats-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+            .stats-table th { font-weight: 400; font-size: 0.68rem; color: var(--text-muted); text-align: right; padding: 0 0 6px 12px; }
+            .stats-table th:first-child { text-align: left; padding-left: 0; }
+            .stats-table td { padding: 5px 0 5px 12px; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-muted); white-space: nowrap; }
+            .stats-table td:first-child { position: relative; text-align: left; padding-left: 6px; color: var(--text); white-space: normal; overflow-wrap: anywhere; }
+            .stats-table td:first-child::before { content: ""; position: absolute; inset: 2px auto 2px 0; width: var(--pct); background: rgba(var(--ink-rgb), 0.06); border-radius: 3px; z-index: -1; }
+            .stats-table td:first-child span { position: relative; }
+            .stats-empty { font-size: 0.8rem; color: var(--text-muted); }
+            .stats-note { margin-top: 40px; font-size: 0.72rem; color: var(--text-muted); }
+
+            @media (max-width: 640px) {
+                .stats-grid { grid-template-columns: 1fr; }
+                .stats-totals { grid-template-columns: 1fr; }
+            }
+        </style>
+    </head>
+
+    <body>
+        <a class="back" href="/">← back</a>
+
+        <div class="page-wrap stats-wrap">
+            <div class="stats-head">
+                <h1>Stats</h1>
+                <nav class="stats-ranges" aria-label="Range">
+                    {{- range .Ranges}}
+                    <a href="/stats?days={{.}}"{{if eq . $.Days}} aria-current="true"{{end}}>{{.}}d</a>
+                    {{- end}}
+                </nav>
+            </div>
+
+            <div class="stats-totals">
+                <div class="stats-total"><b>{{.Views}}</b><span>page views</span></div>
+                <div class="stats-total"><b>{{.Visitors}}</b><span>visitors (unique per day)</span></div>
+                <div class="stats-total"><b>{{.Clicks}}</b><span>link clicks</span></div>
+            </div>
+
+            <p class="stats-label">Daily</p>
+            <div class="stats-chart">
+                {{- range .Daily}}
+                <div class="stats-day" title="{{.Date}}: {{.Views}} views, {{.Visitors}} visitors">
+                    <i class="v" style="height: {{.ViewsPct}}%"></i><i class="u" style="height: {{.VisitorsPct}}%"></i>
+                </div>
+                {{- end}}
+            </div>
+            {{- with .Daily}}
+            <div class="stats-axis"><span>{{(index . 0).Date}}</span><span>{{(index . (len . | dec)).Date}}</span></div>
+            {{- end}}
+            <div class="stats-legend">
+                <span><i style="background: rgba(var(--ink-rgb), 0.18)"></i>views</span>
+                <span><i style="background: rgba(var(--ink-rgb), 0.55)"></i>visitors</span>
+            </div>
+
+            <div class="stats-grid">
+                {{template "statTable" dict "Title" "Pages" "Col" "Page" "Rows" .Pages "Wide" false}}
+                {{template "statTable" dict "Title" "Referrers" "Col" "Source" "Rows" .Referrers "Wide" false}}
+                {{template "statTable" dict "Title" "Clicked links" "Col" "Link" "Rows" .Links "Wide" true}}
+                {{template "statTable" dict "Title" "Devices" "Col" "Device" "Rows" .Devices "Wide" false}}
+                {{template "statTable" dict "Title" "Browsers" "Col" "Browser" "Rows" .Browsers "Wide" false}}
+            </div>
+
+            <p class="stats-note">
+                No cookies or IP addresses are stored. Visitors are counted with a hash that changes every day,
+                so the same person on two days counts twice. Only real people are counted: a page view registers once
+                someone interacts with the page or stays on it for 2 seconds, and known bots, AI crawlers, scripts and
+                automated browsers are dropped without being stored. Browsers sending Global Privacy Control or
+                Do Not Track, and you (while signed in), aren't counted either. Events are kept for a year.
+            </p>
+        </div>
+    </body>
+
+</html>
+
+{{define "statTable"}}
+<section{{if .Wide}} class="wide"{{end}}>
+    <p class="stats-label">{{.Title}}</p>
+    {{- if .Rows}}
+    <table class="stats-table">
+        <thead><tr><th>{{.Col}}</th><th>Count</th><th>Visitors</th></tr></thead>
+        <tbody>
+            {{- range .Rows}}
+            <tr><td style="--pct: {{.Pct}}%"><span>{{.Label}}</span></td><td>{{.Count}}</td><td>{{.Visitors}}</td></tr>
+            {{- end}}
+        </tbody>
+    </table>
+    {{- else}}
+    <p class="stats-empty">Nothing yet.</p>
+    {{- end}}
+</section>
+{{end}}

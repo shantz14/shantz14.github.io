@@ -148,21 +148,17 @@
 
   // ── Local graph ──
   // A small square above the reading rail showing just this note and the notes it links with.
-  // On the home page (no current note) it shows every linked note in the garden instead.
   // Hover a node for its title, click to open it.
   (function localGraph() {
-    const whole = !currentSlug && document.body.classList.contains('home');
-    if ((!currentSlug && !whole) || !window.loadGarden) return;
+    if (!currentSlug || !window.loadGarden) return;
     const SIZE = 180, PAD = 22;
 
     window.loadGarden().then((garden) => {
-      // On the home page, every note that links or is linked; otherwise this note and its links.
-      const near = new Set(whole ? garden.links.flat() : [currentSlug]);
-      if (!whole) {
-        for (const [a, b] of garden.links) {
-          if (a === currentSlug) near.add(b);
-          if (b === currentSlug) near.add(a);
-        }
+      // This note and every note it links to or is linked from.
+      const near = new Set([currentSlug]);
+      for (const [a, b] of garden.links) {
+        if (a === currentSlug) near.add(b);
+        if (b === currentSlug) near.add(a);
       }
       const titles = new Map(garden.notes.map((n) => [n.slug, n.title]));
       const slugs = [...near].filter((s) => titles.has(s));
@@ -170,7 +166,7 @@
 
       const byId = new Map();
       const nodes = slugs.map((s, i) => {
-        const a = i * 2.4, r = whole ? 20 + 10 * Math.sqrt(i) : s === currentSlug ? 0 : 40;
+        const a = i * 2.4, r = s === currentSlug ? 0 : 40;
         const node = { id: s, title: titles.get(s), x: Math.cos(a) * r, y: Math.sin(a) * r, vx: 0, vy: 0, deg: 0 };
         byId.set(s, node);
         return node;
@@ -218,7 +214,7 @@
       for (const n of nodes) {
         n.sx = SIZE / 2 + (n.x - cx) * k;
         n.sy = SIZE / 2 + (n.y - cy) * k;
-        n.r = n.id === currentSlug ? 5 : (whole ? 2.5 : 3) + Math.sqrt(n.deg) * 0.8;
+        n.r = n.id === currentSlug ? 5 : 3 + Math.sqrt(n.deg) * 0.8;
       }
 
       const box = document.createElement('nav');
@@ -301,26 +297,6 @@
     }).catch(() => {});
   })();
 
-  // ── Explore (home page) ──
-  // A handful of random notes from the garden, filled in once the garden index loads.
-  (function exploreBox() {
-    const box = document.getElementById('home-explore');
-    if (!box || !window.loadGarden) return;
-    window.loadGarden().then((garden) => {
-      const notes = [...garden.notes].sort(() => Math.random() - 0.5).slice(0, 8);
-      if (!notes.length) return;
-      const list = box.querySelector('ul');
-      for (const n of notes) {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = '/notes/' + n.slug;
-        a.textContent = n.title;
-        li.append(a);
-        list.append(li);
-      }
-      box.hidden = false;
-    }).catch(() => {});
-  })();
 
   // ── Reading rail ──
   // A thin vertical line with a marker that tracks scroll position. Each heading is a tick at the

@@ -426,7 +426,25 @@ var gardenTemplates = template.Must(template.New("").Funcs(template.FuncMap{
 	"prettyDate": prettyDate,
 	"tagColor":   tagColor,
 	"dot":        dot,
+	"dec":        func(i int) int { return i - 1 },
+	"dict":       dict,
 }).ParseFS(templateFS, "templates/*.html"))
+
+// dict builds a map from alternating keys and values, for passing several values to a template.
+func dict(kv ...any) (map[string]any, error) {
+	if len(kv)%2 != 0 {
+		return nil, fmt.Errorf("dict: odd number of arguments")
+	}
+	m := make(map[string]any, len(kv)/2)
+	for i := 0; i < len(kv); i += 2 {
+		k, ok := kv[i].(string)
+		if !ok {
+			return nil, fmt.Errorf("dict: key %v is not a string", kv[i])
+		}
+		m[k] = kv[i+1]
+	}
+	return m, nil
+}
 
 // tagPaletteSize is how many tag colours each theme defines, as --tag-0 ... --tag-9 in notes.css.
 const tagPaletteSize = 10

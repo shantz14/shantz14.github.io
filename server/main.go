@@ -30,6 +30,11 @@ type Server struct {
 	staticDir    string
 	gardenDir    string
 	garden       atomic.Pointer[Garden]
+
+	// Analytics (analytics.go).
+	hasher       visitorHasher
+	eventLimiter *rateLimiter
+	proxyHeader  string
 }
 
 func env(key, fallback string) string {
@@ -64,6 +69,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("DELETE /api/comments/{id}", s.guard(s.requireViewer(s.handleDeleteComment)))
 	mux.HandleFunc("POST /api/reactions", s.guard(s.requireViewer(s.handleReaction)))
 	mux.HandleFunc("POST /api/markdown", s.guard(s.requireViewer(s.handleMarkdown)))
+
+	mux.HandleFunc("POST /api/event", s.guard(s.handleEvent))
+	mux.HandleFunc("GET /stats", s.handleStats)
 
 	mux.HandleFunc("GET /auth/login", s.handleLogin)
 	mux.HandleFunc("GET /auth/callback", s.handleCallback)
@@ -136,6 +144,8 @@ func main() {
 		ownerLogin:   env("OWNER_LOGIN", "shantz14"),
 		staticDir:    *staticDir,
 		gardenDir:    gardenDir,
+		eventLimiter: newRateLimiter(120, time.Minute),
+		proxyHeader:  os.Getenv("TRUSTED_PROXY_HEADER"),
 	}
 	s.garden.Store(garden)
 	log.Printf("garden: %d notes from %s", len(garden.Notes), gardenDir)
@@ -158,6 +168,11 @@ func main() {
 				if err := store.DeleteExpiredSessions(); err != nil {
 					log.Printf("clean sessions: %v", err)
 				}
+				if err := store.DeleteEventsBefore(time.Now().Add(-eventRetention)); err != nil {
+					log.Printf("clean events: %v", err)
+				}
+				s.limiter.Sweep()
+				s.eventLimiter.Sweep()
 			}
 		}
 	}()

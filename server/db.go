@@ -49,6 +49,21 @@ CREATE TABLE IF NOT EXISTS reactions (
 	content     TEXT NOT NULL,
 	PRIMARY KEY (target_type, target_id, user_id, content)
 );
+
+-- Anonymous page views and link clicks (see analytics.go). No IPs or cookies: visitor is a
+-- hash salted with a key that lives only in memory and changes every day.
+CREATE TABLE IF NOT EXISTS events (
+	id       INTEGER PRIMARY KEY AUTOINCREMENT,
+	ts       INTEGER NOT NULL,           -- unix seconds
+	kind     TEXT NOT NULL,              -- 'view' or 'click'
+	path     TEXT NOT NULL,              -- page the event happened on
+	target   TEXT NOT NULL DEFAULT '',   -- clicked link
+	referrer TEXT NOT NULL DEFAULT '',   -- external referrer host (views only)
+	visitor  TEXT NOT NULL,
+	device   TEXT NOT NULL,              -- 'mobile' or 'desktop'
+	browser  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS events_ts ON events(ts);
 `
 
 type Store struct {
