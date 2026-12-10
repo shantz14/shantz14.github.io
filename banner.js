@@ -2,7 +2,8 @@
 // every load), coloured from the theme's ink, and "sketched in" left to right on first paint.
 //
 // Scenes (pick one with <div class="banner" data-scene="...">):
-//   peaks    the San Francisco Peaks over a ponderosa tree line, with a dinghy on the lake (default)
+//   peaks    the San Francisco Peaks over a ponderosa tree line, Lowell Observatory on Mars Hill,
+//            and a dinghy on the lake (default)
 //   seattle  the Seattle skyline and Space Needle over Elliott Bay, Mount Rainier behind
 //   hailmary an interstellar ship (an original design in the spirit of Project Hail Mary) between
 //            a star and a planet, with a glowing Petrova line arcing from one to the other
@@ -72,16 +73,95 @@
   };
 
   function peaks() {
-    // ── Far range: faint, low ──
     const far = ridge([[0, 112], [90, 98], [170, 106], [250, 90], [330, 100], [420, 86], [520, 96], [610, 84], [720, 98]], 9, 1.4);
-    path(far, 's3', 1, 0.8);
-
-    // ── The peaks ──
+    // The left end rises into a small hill (Mars Hill) for the observatory.
     const peaks = ridge([
-      [0, 128], [70, 116], [140, 122], [210, 104], [280, 110], [340, 82], [385, 90],
+      [0, 128], [56, 118], [92, 104], [114, 100], [136, 104], [168, 120], [210, 104], [280, 110], [340, 82], [385, 90],
       [430, 58], [468, 40], [492, 54], [528, 46], [575, 74], [630, 92], [690, 104], [720, 110],
     ], 7, 1.8);
+
+    // Things in front of other strokes: the observatory on the hill and the dinghy on the lake.
+    // Strokes passing behind their outlines are cut there.
+    const ox = 114, or = 12;                                       // observatory centre and dome radius
+    const ogl = yAt(peaks, ox - or), ogr = yAt(peaks, ox + or);    // ground under each wall
+    const ospring = Math.min(ogl, ogr) - 10;                       // where the dome meets the drum
+    const domeShape = [[ox - or - 2, Math.max(ogl, ogr) + 1], [ox - or - 2, ospring]];
+    for (let a = 180; a <= 360; a += 15) {
+      const t = a * Math.PI / 180;
+      domeShape.push([ox + Math.cos(t) * (or + 2), ospring + Math.sin(t) * (or + 2)]);
+    }
+    domeShape.push([ox + or + 2, Math.max(ogl, ogr) + 1]);
+    const bx = 196, by = 178;
+    const boatShape = [
+      [bx - 3, by - 49], [bx + 1, by - 49], [bx + 22, by - 10], [bx + 26, by - 7], [bx + 17, by + 4],
+      [bx - 19, by + 4], [bx - 27, by - 6], [bx - 20, by - 8], [bx - 6, by - 43],
+    ];
+    const inPoly = (poly, x, y) => {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const [xi, yi] = poly[i], [xj, yj] = poly[j];
+        if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+      }
+      return inside;
+    };
+    const covers = [[domeShape, ox - or - 6, ox + or + 6], [boatShape, bx - 30, bx + 30]];
+    const hidden = (x, y) => covers.some(([poly]) => inPoly(poly, x, y));
+    // Draw a polyline, leaving out the parts behind a cover. Visible runs keep the original
+    // vertices, plus a cut point where a segment passes behind a cover's edge.
+    const clipped = (points, cls, passes, wobble) => {
+      if (!points.some(([x]) => covers.some(([, lo, hi]) => x > lo && x < hi))) return path(points, cls, passes, wobble);
+      const runs = [];
+      let run = [];
+      const end = () => { if (run.length > 1) runs.push(run); run = []; };
+      for (let i = 0; i < points.length; i++) {
+        const [x2, y2] = points[i];
+        if (i === 0) { if (!hidden(x2, y2)) run.push([x2, y2]); continue; }
+        const [x1, y1] = points[i - 1];
+        let was = hidden(x1, y1);
+        for (let k = 1; k <= 24; k++) {
+          const t = k / 24, x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t, hid = hidden(x, y);
+          if (hid !== was) { if (hid) { run.push([x, y]); end(); } else run.push([x, y]); }
+          was = hid;
+        }
+        if (!was) run.push([x2, y2]);
+      }
+      end();
+      for (const r of runs) path(r, cls, passes, wobble);
+    };
+
+    // ── Far range: faint, low ──
+    clipped(far, 's3', 1, 0.8);
+
+    // ── The peaks ──
     path(peaks, 's1', 2, 1);
+
+    // ── Lowell Observatory: a domed drum on the hill, shutter open, telescope out ──
+    line(ox - or, ogl, ox - or, ospring, 's1', 2, 0.3);            // drum walls
+    line(ox + or, ogr, ox + or, ospring, 's1', 2, 0.3);
+    line(ox - or - 1.5, ospring, ox + or + 1.5, ospring, 's1', 2, 0.3); // eave
+    for (let p = 0; p < 2; p++) {                                   // dome
+      const arc = [];
+      for (let a = 180; a <= 360; a += 10) {
+        const t = a * Math.PI / 180;
+        arc.push([ox + Math.cos(t) * or, ospring + Math.sin(t) * or]);
+      }
+      path(arc, 's1', 1, 0.3);
+    }
+    const domeTop = (x) => ospring - Math.sqrt(Math.max(0, or * or - (x - ox) ** 2));
+    const sl = ox - 5, sr = ox - 1;                                 // shutter slit
+    line(sl, domeTop(sl) + 0.5, sl, ospring - 0.5, 's1', 1, 0.2);
+    line(sr, domeTop(sr) + 0.5, sr, ospring - 0.5, 's1', 1, 0.2);
+    for (let y = domeTop(sr) + 2; y < ospring - 1; y += 1.6) line(sl, y, sr, y, 's2', 1, 0.15);
+    line(ox - 3, ospring - 6, ox - 11, ospring - 19, 's1', 2, 0.2);  // telescope
+    line(ox - 12.5, ospring - 20.5, ox - 9.5, ospring - 18, 's1', 1, 0.1);
+    for (let x = ox + 3; x < ox + or - 1; x += 2.2) {               // shading on the dome's right side
+      line(x, domeTop(x) + 1.5, x - 1.5, ospring - 1, 's3', 1, 0.2);
+    }
+    for (let x = ox + 4; x < ox + or; x += 2.4) {                   // and the drum's
+      line(x, ospring + 1.5, x, yAt(peaks, x) - 0.5, 's3', 1, 0.2);
+    }
+    const dg = yAt(peaks, ox - 5);                                  // door
+    path([[ox - 7, dg], [ox - 7, dg - 6], [ox - 3, dg - 6], [ox - 3, dg]], 's2', 1, 0.2);
 
     // Shading: hatch the slopes that fall away to the right, denser near the ridge.
     for (let x = 4; x < W; x += 3.2) {
@@ -103,10 +183,10 @@
       trees.push({ x, h: 16 + rand() * 30 + (rand() < 0.2 ? 14 : 0) });
     }
     // Ground line under the trees.
-    path(ridge([[0, shore], [240, shore - 2], [480, shore + 1], [720, shore - 1]], 12, 0.8), 's2', 1, 0.6);
+    clipped(ridge([[0, shore], [240, shore - 2], [480, shore + 1], [720, shore - 1]], 12, 0.8), 's2', 1, 0.6);
     for (const t of trees) {
       const base = shore + jit(1.5), top = base - t.h, w = t.h * 0.32;
-      line(t.x, base, t.x, top, 's1', 1, 0.4); // trunk
+      clipped([[t.x, base], [t.x, top]], 's1', 1, 0.4); // trunk
       // Foliage: a zigzag scribble narrowing to the tip.
       const start = base - t.h * 0.22, pts = [];
       const rows = Math.max(4, Math.round(t.h / 3.2));
@@ -114,7 +194,7 @@
         const k = i / rows, y = start - (start - top) * k, half = w * (1 - k) * (0.8 + rand() * 0.4);
         pts.push([t.x + (i % 2 ? half : -half), y]);
       }
-      path(pts, 's1', 1, 0.5);
+      clipped(pts, 's1', 1, 0.5);
     }
 
     // ── Lake ──
@@ -124,7 +204,6 @@
     }
 
     // ── Dinghy ──
-    const bx = 196, by = 178;
     path([[bx - 24, by - 5], [bx - 18, by + 3], [bx + 16, by + 3], [bx + 24, by - 6]], 's1', 2, 0.4); // hull
     line(bx - 26, by - 5, bx + 25, by - 6, 's1', 2, 0.3);                                            // gunwale
     line(bx - 2, by - 6, bx - 2, by - 48, 's1', 2, 0.3);                                             // mast
@@ -136,27 +215,7 @@
       line(bx - half + jit(3), y, bx + half + jit(3), y, 's3', 1, 0.5);
     }
 
-    // ── Sky: a sun setting behind the far range, clouds, birds ──
-    // Only what's above the far ridge is drawn: the rim, horizontal shading strokes, and rays.
-    const sx = 128, sy = 106, r = 24;
-    const behindRange = (x, y) => y > yAt(far, x) - 1.5;
-    for (let p = 0; p < 2; p++) {
-      const rim = [];
-      for (let a = 180; a <= 360; a += 8) {
-        const t = (a + jit(2)) * Math.PI / 180, rr = r + jit(0.6);
-        rim.push([sx + Math.cos(t) * rr, sy + Math.sin(t) * rr]);
-      }
-      pathBehind(rim, behindRange, 's2', 1, 0.3);
-    }
-    for (let y = sy - r + 4; y < sy; y += 3.6) {
-      const half = Math.sqrt(r * r - (y - sy) ** 2) - 2, pts = [];
-      for (let x = sx - half; x <= sx + half; x += 4) pts.push([x, y + jit(0.4)]);
-      pathBehind(pts, behindRange, 's3', 1, 0.2);
-    }
-    for (let i = 0; i < 11; i++) {
-      const t = Math.PI * (1.06 + i * 0.088), r1 = r + 5, r2 = r + 10 + (i % 2 ? 3 : 8) + rand() * 3;
-      line(sx + Math.cos(t) * r1, sy + Math.sin(t) * r1, sx + Math.cos(t) * r2, sy + Math.sin(t) * r2, 's3', 1, 0.3);
-    }
+    // ── Sky: clouds and birds ──
     for (const [cx, cy, cw] of [[250, 34, 70], [600, 22, 56]]) {
       path([[cx, cy + 6], [cx + cw * 0.2, cy], [cx + cw * 0.45, cy + 2], [cx + cw * 0.65, cy - 3], [cx + cw, cy + 6]], 's3', 1, 0.6);
       line(cx - 6, cy + 7, cx + cw + 8, cy + 7, 's3', 1, 0.5);

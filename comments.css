@@ -210,9 +210,15 @@
   align-items: center;
   vertical-align: middle;
   list-style: none;
+  margin: 0;
+  padding: 0;
   border-radius: 6px;
   background-color: var(--color-segmented-control-bg);
 }
+
+/* The page-wide #content ul/li rules would indent the group and offset it vertically. */
+#content .gc .BtnGroup { margin: 0; padding: 0; }
+#content .gc .BtnGroup-item { margin: 0; }
 
 .gc .BtnGroup-item {
   display: inline-flex;
